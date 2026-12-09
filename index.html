@@ -1,0 +1,3714 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" />
+  <title>Diário PontosAtivos™ — Jornal e Calculadora</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0f766e;
+      --primary-light: #ccfbf1;
+      --primary-dark: #115e59;
+      --accent: #0284c7;
+      --accent-light: #e0f2fe;
+      --warn: #d97706;
+      --warn-light: #fef3c7;
+      --danger: #dc2626;
+      --danger-light: #fee2e2;
+      --success: #16a34a;
+      --success-light: #dcfce7;
+      --radius: 14px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+      min-height: 100vh;
+      min-height: 100dvh;
+      width: 100%;
+      overflow-x: hidden;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) 12px calc(16px + env(safe-area-inset-left, 0px));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+    }
+
+    .brand h1 { font-size: 17px; font-weight: 700; }
+    .brand p { font-size: 12px; color: var(--muted); }
+
+    .date-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-alt);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .date-nav button, .date-nav input {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .date-nav button:hover { background: var(--surface); }
+    .date-nav input { font-family: inherit; }
+
+    main {
+      max-width: 980px;
+      margin: 16px auto;
+      padding: 0 calc(16px + env(safe-area-inset-right, 0px)) 0 calc(16px + env(safe-area-inset-left, 0px));
+      display: grid;
+      gap: 16px;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      min-width: 0;
+    }
+    .tabs::-webkit-scrollbar, .cat-pills::-webkit-scrollbar { display: none; }
+    .tab-btn { flex-shrink: 0; }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .subtabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .subtab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .subtab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-title { font-size: 15px; font-weight: 700; }
+    .card-sub { font-size: 12px; color: var(--muted); }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 700; }
+    .stat-value { font-size: 24px; font-weight: 800; margin-top: 2px; }
+    .stat-hint { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .progress-wrap {
+      background: var(--surface-alt);
+      border-radius: 999px;
+      height: 12px;
+      overflow: hidden;
+      position: relative;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+
+    .progress-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .pill-ok { background: var(--success-light); color: var(--success); }
+    .pill-warn { background: var(--warn-light); color: var(--warn); }
+    .pill-over { background: var(--danger-light); color: var(--danger); }
+
+    .meals-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+      gap: 14px;
+    }
+
+    .meal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .meal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .meal-name { font-weight: 700; font-size: 14px; }
+    .meal-pts {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-weight: 800;
+      font-size: 12px;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .entry-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-height: 44px;
+    }
+
+    .entry-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface-alt);
+      padding: 7px 10px;
+      border-radius: 9px;
+      font-size: 13px;
+    }
+
+    .entry-meta { color: var(--muted); font-size: 11px; }
+    .entry-item, .food-title, .market-item-title, .card-title, .card-sub { overflow-wrap: anywhere; }
+
+    .entry-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .btn:hover { background: var(--surface-alt); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .btn-accent:hover { opacity: 0.92; }
+
+    .btn-whatsapp {
+      background: #16a34a;
+      color: #fff;
+      border-color: #15803d;
+    }
+
+    .btn-whatsapp:hover {
+      background: #15803d;
+    }
+
+    .btn-sm { padding: 4px 8px; font-size: 11px; border-radius: 7px; }
+    .btn-danger { color: var(--danger); border-color: #fecaca; background: #fff5f5; }
+
+    .fav-chips-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .fav-chip {
+      border: 1px solid #99f6e4;
+      background: #f0fdfa;
+      color: var(--primary-dark);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .fav-chip:hover {
+      background: var(--primary-light);
+    }
+
+    .keys-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+      gap: 12px;
+    }
+
+    .counter-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: var(--surface-alt);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .counter-box.goal-met {
+      border-color: #86efac;
+      background: #f0fdf4;
+    }
+
+    .counter-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .counter-num { font-size: 18px; font-weight: 800; }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+
+    .auto-lookup-bar {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .match-badge {
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: var(--primary-light);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+
+    .match-badge.unmatched {
+      background: var(--warn-light);
+      color: var(--warn);
+    }
+
+    input[type="text"], input[type="number"], select {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 11px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    input[type="text"] { flex: 1; min-width: min(100%, 180px); }
+
+    .cat-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+
+    .cat-pill {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--muted);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .cat-pill.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .food-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 265px), 1fr));
+      gap: 10px;
+      max-height: 450px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .food-card {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .food-card.ideal-pick {
+      border-color: #86efac;
+      background: #f0fdf4;
+    }
+
+    .food-title { font-weight: 700; font-size: 13px; }
+    .food-portion { font-size: 11px; color: var(--muted); }
+
+    .food-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pts-tag {
+      font-weight: 800;
+      font-size: 12px;
+      color: var(--primary-dark);
+      background: var(--primary-light);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .ideal-badge {
+      font-weight: 700;
+      font-size: 10px;
+      color: var(--success);
+      background: var(--success-light);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .custom-badge {
+      font-weight: 700;
+      font-size: 10px;
+      color: var(--accent);
+      background: var(--accent-light);
+      padding: 1px 6px;
+      border-radius: 999px;
+      margin-left: 4px;
+    }
+
+    .tips-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .tip-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 12px;
+    }
+
+    .tip-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 4px;
+    }
+
+    .tip-text {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .market-layout {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .market-layout.shop-focus-mode {
+      grid-template-columns: 1fr;
+    }
+
+    .market-layout.shop-focus-mode .market-catalog-col {
+      display: none;
+    }
+
+    .market-section-group {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: var(--surface);
+      margin-bottom: 12px;
+    }
+
+    .market-section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .market-item-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: 9px;
+      background: var(--surface-alt);
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+
+    .market-item-row.checked-row {
+      opacity: 0.65;
+    }
+
+    .market-item-row.checked-row .market-item-title {
+      text-decoration: line-through;
+    }
+
+    .market-item-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .market-checkbox {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .market-obs-line {
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--primary-dark);
+      background: #e6fffa;
+      border: 1px solid #99f6e4;
+      border-radius: 6px;
+      padding: 3px 7px;
+      display: inline-block;
+      word-break: break-word;
+    }
+
+    .market-obs-editor {
+      margin-top: 6px;
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .market-obs-input {
+      flex: 1;
+      min-width: min(100%, 140px);
+      padding: 5px 8px !important;
+      font-size: 11px !important;
+      border-radius: 7px !important;
+    }
+
+    .market-share-box {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .market-share-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .history-table th, .history-table td {
+      text-align: left;
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .history-table th { color: var(--muted); font-size: 11px; text-transform: uppercase; }
+
+    .bar-chart {
+      display: grid;
+      grid-template-columns: repeat(14, 1fr);
+      gap: 6px;
+      align-items: end;
+      height: 135px;
+      padding: 12px 8px 4px;
+      background: var(--surface-alt);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .bar-rect {
+      width: 100%;
+      max-width: 24px;
+      border-radius: 6px 6px 0 0;
+      background: var(--primary);
+      min-height: 3px;
+      transition: height 0.2s ease;
+    }
+
+    .bar-lbl { font-size: 10px; color: var(--muted); }
+
+    .config-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+      gap: 12px;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 12px; font-weight: 700; color: var(--muted); }
+
+    .calc-result-box {
+      margin-top: 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .calc-formula {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: var(--surface-alt);
+      padding: 5px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+    }
+
+    .empty-msg {
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+      padding: 10px 6px;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: calc(16px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
+      overscroll-behavior: contain;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 18px;
+      width: 100%;
+      max-width: 440px;
+      max-height: calc(100vh - 32px);
+      max-height: calc(100dvh - 32px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.25);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: calc(100vw - 32px);
+      text-align: center;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 120;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 780px) {
+      .market-layout { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .market-layout > * { min-width: 0; }
+    .market-layout.shop-focus-mode { grid-template-columns: minmax(0, 1fr); }
+
+    @media (max-width: 600px) {
+      .bar-chart { grid-template-columns: repeat(7, 1fr); }
+      .bar-col.hide-sm { display: none; }
+    }
+
+    /* ===== AJUSTES MOBILE (somente layout; nenhum comando alterado) ===== */
+    @media (max-width: 640px) {
+      body { font-size: 15px; }
+
+      .header-inner { gap: 10px; }
+      .brand { min-width: 0; flex: 1 1 auto; }
+      .brand h1 { font-size: clamp(15px, 4.4vw, 17px); }
+      .date-nav { width: 100%; justify-content: space-between; }
+      .date-nav input { flex: 1 1 auto; min-width: 0; text-align: center; }
+      .date-nav button { flex: 0 0 auto; min-height: 40px; min-width: 40px; }
+
+      main { margin: 12px auto; gap: 12px; }
+      .card { padding: 14px; }
+
+      /* Evita zoom automático do iOS ao focar campos */
+      input[type="text"], input[type="number"], input[type="date"], select { font-size: 16px; min-height: 44px; }
+      input[type="text"] { min-width: 0; }
+
+      /* Botões com alvo de toque confortável */
+      .btn { min-height: 44px; padding: 9px 14px; font-size: 13px; }
+      .btn-sm { min-height: 38px; min-width: 38px; padding: 6px 10px; font-size: 12px; }
+      .tab-btn { min-height: 42px; }
+      .subtab-btn { min-height: 40px; flex: 1 1 auto; text-align: center; }
+      .cat-pill { min-height: 36px; display: inline-flex; align-items: center; }
+      .fav-chip { min-height: 34px; }
+      .market-checkbox { width: 24px; height: 24px; }
+
+      /* Resumo do dia em 2 colunas fluidas */
+      .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .stat-value { font-size: clamp(20px, 6vw, 24px); }
+
+      /* Lançamento rápido: campos empilhados e proporcionais */
+      #quick-add-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+      #quick-add-form #quick-meal,
+      #quick-add-form #quick-name,
+      #quick-add-form button[type="submit"] { grid-column: 1 / -1; }
+      #quick-add-form #quick-pts { width: 100% !important; }
+
+      /* Busca da tabela de alimentos e mercado */
+      .search-row select { flex: 1 1 100%; min-width: 0; }
+      .search-row input[type="text"] { flex: 1 1 100%; }
+
+      /* Cartões de refeição / alimentos */
+      .meals-grid, .food-list, .keys-grid, .tips-grid, .config-grid { grid-template-columns: minmax(0, 1fr); }
+      .food-list { max-height: min(450px, 62vh); max-height: min(450px, 62dvh); }
+      #market-catalog-list { max-height: min(430px, 62dvh) !important; }
+      .entry-item { align-items: flex-start; }
+      .entry-right { flex-shrink: 0; }
+
+      /* Contadores de hábitos */
+      .counter-controls .btn-sm { min-width: 48px; }
+
+      /* Mercado: linha do item permite quebrar os controles para baixo */
+      .market-item-row { flex-wrap: wrap; }
+      .market-item-left { flex: 1 1 100%; }
+      .market-item-row > div[style*="flex-shrink"] { margin-left: auto; }
+      .market-share-actions .btn { flex: 1 1 100%; }
+      .market-obs-input { min-width: 0; flex: 1 1 100%; }
+      .market-obs-editor .btn { flex: 1 1 auto; }
+
+      /* Calculadora: botões ocupam a largura toda */
+      .calc-result-box { padding: 12px; }
+      .calc-result-box .btn { flex: 1 1 100%; }
+      .calc-result-box > div > div[style*="display: flex"] { width: 100%; }
+      .calc-formula { max-width: 100%; overflow-x: auto; white-space: nowrap; }
+
+      /* Histórico: tabela rola dentro do próprio contêiner */
+      .history-table { min-width: 520px; font-size: 12px; }
+      .history-table th, .history-table td { padding: 8px 6px; }
+      .bar-chart { gap: 4px; padding: 10px 6px 4px; }
+
+      /* Backup e ajustes */
+      #tab-ajustes .btn, #tab-ajustes label.btn { flex: 1 1 100%; }
+      #tab-ajustes .card-header .btn { width: 100%; }
+
+      /* Modais: botões em coluna cheia */
+      .modal-card { padding: 16px; }
+      .modal-card input[type="text"], .modal-card input[type="number"], .modal-card select { width: 100%; }
+      .modal-card div[style*="justify-content:flex-end"] .btn { flex: 1 1 calc(50% - 4px); }
+    }
+
+    @media (max-width: 380px) {
+      .header-inner, main { padding-left: calc(10px + env(safe-area-inset-left, 0px)); padding-right: calc(10px + env(safe-area-inset-right, 0px)); }
+      .card { padding: 12px; }
+      .stat-label { font-size: 10px; }
+      .stat-hint { font-size: 10px; }
+      .tab-btn { padding: 9px 12px; font-size: 12.5px; }
+    }
+
+    @media (max-height: 480px) and (orientation: landscape) {
+      header { position: static; }
+      .modal-card { max-height: calc(100dvh - 16px); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">PA</div>
+        <div>
+          <h1>Diário PontosAtivos™</h1>
+          <p id="header-range-info">Faixa Diária: 22–28 pts</p>
+        </div>
+      </div>
+
+      <div class="date-nav">
+        <button type="button" id="btn-prev-day" title="Dia anterior">◀</button>
+        <input type="date" id="date-picker" />
+        <button type="button" id="btn-today">Hoje</button>
+        <button type="button" id="btn-next-day" title="Próximo dia">▶</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <nav class="tabs" aria-label="Navegação do aplicativo">
+      <button type="button" class="tab-btn active" data-tab="diario">Jornal Diário</button>
+      <button type="button" class="tab-btn" data-tab="calculadora">Calculadora</button>
+      <button type="button" class="tab-btn" data-tab="alimentos">Alimentos e Restaurantes</button>
+      <button type="button" class="tab-btn" data-tab="historico">Histórico (14 dias)</button>
+      <button type="button" class="tab-btn" data-tab="ajustes">Faixa e Backup</button>
+    </nav>
+
+    <section id="tab-diario" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title" id="day-heading">Resumo do Dia</div>
+            <div class="card-sub">Mantenha-se dentro da sua Faixa Diária para emagrecer com saúde</div>
+          </div>
+          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            <button type="button" class="btn btn-sm" id="btn-copy-yesterday" title="Copiar refeições do dia anterior para o dia atual">Copiar dia anterior</button>
+            <span id="status-badge" class="status-pill pill-ok">Dentro da Faixa</span>
+          </div>
+        </div>
+
+        <div class="summary-grid">
+          <div class="stat-box">
+            <div class="stat-label">Usados Hoje</div>
+            <div class="stat-value" id="stat-used">0</div>
+            <div class="stat-hint" id="stat-range-hint">Meta: 22 a 28 pts</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Restante p/ Teto</div>
+            <div class="stat-value" id="stat-remaining">28</div>
+            <div class="stat-hint" id="stat-avg-hint">Média ideal: 25 pts</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Poupado no Dia</div>
+            <div class="stat-value" id="stat-saved-day">0</div>
+            <div class="stat-hint">Sobra até o teto diário</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Poupança Semanal</div>
+            <div class="stat-value" id="stat-saved-week">0</div>
+            <div class="stat-hint" id="stat-week-hint">Nos últimos 6 dias fechados</div>
+          </div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-fill" id="progress-bar" style="width: 0%;"></div>
+        </div>
+        <div class="progress-labels">
+          <span id="lbl-min">Mínimo: 22 pts</span>
+          <span id="lbl-avg">Média: 25 pts</span>
+          <span id="lbl-max">Máximo: 28 pts</span>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 14px;">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Lançamento Rápido com Pontos Automáticos</div>
+            <div class="card-sub">Digite o alimento — o app busca na tabela (inclusive os cadastrados na Calculadora) e preenche os pontos</div>
+          </div>
+        </div>
+
+        <div id="frequent-chips-wrap" class="fav-chips-bar" style="display: none;"></div>
+
+        <form id="quick-add-form" class="search-row" style="margin-bottom: 10px;">
+          <select id="quick-meal">
+            <option value="cafe">Café da Manhã</option>
+            <option value="principal">Refeição Principal</option>
+            <option value="lanche">Lanches</option>
+            <option value="jantar">Jantar</option>
+          </select>
+          <input type="text" id="quick-name" list="food-suggestions" placeholder="Ex.: Banana prata, pão integral, sushi, frango..." autocomplete="off" required />
+          <datalist id="food-suggestions"></datalist>
+          <select id="quick-mult" title="Porção">
+            <option value="0.5">0,5x</option>
+            <option value="1" selected>1x</option>
+            <option value="1.5">1,5x</option>
+            <option value="2">2x</option>
+            <option value="3">3x</option>
+          </select>
+          <input type="number" id="quick-pts" step="0.5" min="0" max="100" placeholder="Pts" style="width: 84px;" required />
+          <button type="submit" class="btn btn-primary">+ Adicionar</button>
+        </form>
+        <div class="auto-lookup-bar">
+          <span id="quick-match-status">Digite um alimento para preencher os pontos automaticamente.</span>
+          <span id="quick-match-badge" class="match-badge unmatched">Auto-busca pronta</span>
+        </div>
+      </div>
+
+      <div class="meals-grid" style="margin-top: 14px;" id="meals-container"></div>
+
+      <div class="card" style="margin-top: 14px;">
+        <div class="card-header">
+          <div>
+            <div class="card-title">7 Chaves — Hábitos Diários do Guia</div>
+            <div class="card-sub">Água (6 copos, até metade pode ser zero/sem álcool), frutas/hortaliças (5 porções) e laticínios (2 porções)</div>
+          </div>
+        </div>
+        <div class="keys-grid" id="habits-container"></div>
+      </div>
+    </section>
+
+    <section id="tab-calculadora" class="tab-panel" style="display: none;">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Calculadora de Pontos (Calorias, Gordura e Fibra)</div>
+            <div class="card-sub">Consulte pontos na hora ou salve na tabela "Alimentos e Restaurantes" e no Jornal</div>
+          </div>
+          <span class="calc-formula">((kcal/50) + (gord/12) - (fibra/5))</span>
+        </div>
+
+        <div class="config-grid">
+          <div class="field">
+            <label for="calc-kcal">Calorias (kcal)</label>
+            <input type="number" id="calc-kcal" step="any" min="0" placeholder="Ex.: 124" />
+          </div>
+          <div class="field">
+            <label for="calc-fat">Gordura (g)</label>
+            <input type="number" id="calc-fat" step="any" min="0" placeholder="Ex.: 1,1" />
+          </div>
+          <div class="field">
+            <label for="calc-fiber">Fibras (g)</label>
+            <input type="number" id="calc-fiber" step="any" min="0" placeholder="Ex.: 3,1" />
+          </div>
+          <div class="field">
+            <label for="calc-round">Arredondamento</label>
+            <select id="calc-round">
+              <option value="round" selected>Inteiro arredondado (ex.: 2 pts)</option>
+              <option value="exact">Decimal exato (1 casa)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="config-grid" style="margin-top: 12px;">
+          <div class="field">
+            <label for="calc-item-name">Nome do alimento (opcional p/ consulta rápida)</label>
+            <input type="text" id="calc-item-name" placeholder="Ex.: Pão integral Wickbold" />
+          </div>
+          <div class="field">
+            <label for="calc-portion-label">Porção (ex.: 2 fatias, 1 pote, 100g)</label>
+            <input type="text" id="calc-portion-label" placeholder="Ex.: 2 fatias (50g)" />
+          </div>
+          <div class="field">
+            <label for="calc-category">Categoria na Tabela</label>
+            <select id="calc-category">
+              <option value="Meus Cadastrados" selected>Meus Cadastrados</option>
+              <option value="Cereais e Pães">Cereais e Pães</option>
+              <option value="Carnes e Peixes">Carnes e Peixes</option>
+              <option value="Leite e Derivados">Leite e Derivados</option>
+              <option value="Frutas">Frutas</option>
+              <option value="Hortaliças">Hortaliças</option>
+              <option value="Oleosos e Doces">Oleosos e Doces</option>
+              <option value="Restaurantes">Restaurantes</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="calc-meal">Refeição (se lançar no Jornal)</label>
+            <select id="calc-meal">
+              <option value="cafe">Café da Manhã</option>
+              <option value="principal">Refeição Principal</option>
+              <option value="lanche">Lanches</option>
+              <option value="jantar">Jantar</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="calc-result-box">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+            <div>
+              <div class="stat-label">Resultado Calculado</div>
+              <div style="display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-top: 2px;">
+                <span class="stat-value" id="calc-output-pts">0 pt</span>
+                <span class="card-sub" id="calc-raw-detail">Preencha calorias, gordura ou fibra para calcular</span>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+              <button type="button" class="btn" id="btn-calc-quick-journal" title="Lançar direto no Jornal sem salvar na tabela">+ Só Lançar no Jornal</button>
+              <button type="button" class="btn btn-accent" id="btn-calc-save-food">Salvar em Alimentos</button>
+              <button type="button" class="btn btn-primary" id="btn-calc-add">+ Salvar e Lançar no Jornal</button>
+              <button type="button" class="btn" id="btn-calc-clear">Limpar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-alimentos" class="tab-panel" style="display: none;">
+      <div class="card">
+        <div class="subtabs" role="tablist" aria-label="Subabas de Alimentos e Mercado">
+          <button type="button" class="subtab-btn active" data-subtab="tabela">Alimentos e Restaurantes</button>
+          <button type="button" class="subtab-btn" data-subtab="mercado">Mercado</button>
+          <button type="button" class="subtab-btn" data-subtab="salva">Lista Salva</button>
+        </div>
+
+        <div id="subtab-tabela">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Tabela PontosAtivos™</div>
+              <div class="card-sub">Alimentos básicos, pratos de restaurantes e itens cadastrados na Calculadora</div>
+            </div>
+          </div>
+
+          <div class="search-row">
+            <input type="text" id="food-search" placeholder="Buscar alimento ou prato (ex.: sushi, pizza, kafta, frango...)" />
+            <select id="food-target-meal">
+              <option value="cafe">Lançar em: Café da Manhã</option>
+              <option value="principal">Lançar em: Refeição Principal</option>
+              <option value="lanche">Lançar em: Lanches</option>
+              <option value="jantar">Lançar em: Jantar</option>
+            </select>
+            <select id="food-multiplier" title="Multiplicador de porção">
+              <option value="0.5">0,5x porção</option>
+              <option value="1" selected>1x porção</option>
+              <option value="1.5">1,5x porção</option>
+              <option value="2">2x porção</option>
+              <option value="3">3x porção</option>
+            </select>
+          </div>
+
+          <div class="cat-pills" id="category-pills"></div>
+          <div class="food-list" id="food-list"></div>
+        </div>
+
+        <div id="subtab-mercado" style="display: none;">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Mercado — Lista de Compras Inteligente por Pontos</div>
+              <div class="card-sub">Monte sua lista, adicione observações (ex.: marca), use o Modo Supermercado no corredor ou compartilhe no WhatsApp</div>
+            </div>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-sm" id="btn-market-shop-mode" title="Esconde o catálogo e foca apenas no checklist da compra">Modo Supermercado</button>
+              <button type="button" class="btn btn-sm btn-accent" id="btn-market-save-list" title="Salvar lista atual no armazenamento local">Salvar lista</button>
+              <button type="button" class="btn btn-sm btn-danger" id="btn-market-clear">Limpar Lista</button>
+            </div>
+          </div>
+
+          <div class="tips-grid" id="market-tips-grid"></div>
+
+          <div class="market-layout" id="market-layout-grid">
+            <div class="market-catalog-col">
+              <div class="card-header" style="margin-bottom: 8px;">
+                <div>
+                  <div class="card-title" style="font-size: 14px;">Catálogo de Produtos do Mercado</div>
+                  <div class="card-sub">Produtos com selo <strong>Ideal (menores pts)</strong> são os destaques de menor pontuação por categoria</div>
+                </div>
+                <button type="button" class="btn btn-sm" id="btn-market-ideal-pack">+ Escolhas Ideais</button>
+              </div>
+
+              <div class="search-row">
+                <input type="text" id="market-search" placeholder="Filtrar produto no mercado (ex.: leite, queijo, pão, frango, fruta...)" />
+                <select id="market-sort">
+                  <option value="ideal">Ordenar: Mais Ideais (menores pts)</option>
+                  <option value="pts_asc">Pontos: menor → maior</option>
+                  <option value="pts_desc">Pontos: maior → menor</option>
+                  <option value="name">Ordem alfabética (A–Z)</option>
+                </select>
+              </div>
+
+              <div class="cat-pills" id="market-category-pills"></div>
+              <div class="food-list" style="max-height: 430px;" id="market-catalog-list"></div>
+            </div>
+
+            <div class="card" style="box-shadow: none; background: var(--surface-alt);">
+              <div class="card-header" style="margin-bottom: 8px;">
+                <div>
+                  <div class="card-title" style="font-size: 14px;">Minha Lista de Compras</div>
+                  <div class="card-sub" id="market-list-summary">0 itens • 0 pts base somados</div>
+                </div>
+                <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; cursor: pointer; color: var(--muted);">
+                  <input type="checkbox" id="market-hide-checked" />
+                  Ocultar já pegos
+                </label>
+              </div>
+
+              <div style="margin-bottom: 10px;">
+                <label class="stat-label" for="market-list-name" style="display: block; margin-bottom: 4px;">Nome da lista</label>
+                <input type="text" id="market-list-name" maxlength="60" placeholder="Ex.: Compras da semana, Churrasco de sábado..." style="width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; font-family: inherit; background: var(--surface); color: var(--text);" />
+              </div>
+
+              <div class="summary-grid" style="grid-template-columns: repeat(2, 1fr); margin-bottom: 10px;">
+                <div class="stat-box" style="background: var(--surface);">
+                  <div class="stat-label">Itens na Lista</div>
+                  <div class="stat-value" id="market-stat-count">0</div>
+                  <div class="stat-hint" id="market-stat-checked">0 marcados no carrinho</div>
+                </div>
+                <div class="stat-box" style="background: var(--surface);">
+                  <div class="stat-label">Pontos das Porções</div>
+                  <div class="stat-value" id="market-stat-pts">0</div>
+                  <div class="stat-hint" id="market-stat-avg-pts">Média: 0 pts/unid.</div>
+                </div>
+              </div>
+
+              <div id="market-list-grouped"></div>
+
+              <div class="market-share-box" id="market-share-box" style="display: none;">
+                <div class="card-sub" style="font-weight: 700; color: var(--text);">Conclusão da Lista para Compartilhar</div>
+                <div class="market-share-actions">
+                  <button type="button" class="btn btn-whatsapp" id="btn-market-whatsapp">Compartilhar no WhatsApp</button>
+                  <button type="button" class="btn" id="btn-market-copy">Copiar Lista</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="subtab-salva" style="display: none;">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Listas Salvas</div>
+              <div class="card-sub" id="saved-list-meta">Nenhuma lista salva ainda</div>
+            </div>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-sm" id="btn-saved-back-market">← Voltar ao Mercado</button>
+            </div>
+          </div>
+
+          <div id="saved-list-content"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-historico" class="tab-panel" style="display: none;">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title" id="history-title">Histórico dos Últimos 14 Dias</div>
+            <div class="card-sub">Janela de 14 dias terminando na data selecionada no topo • Clique em qualquer dia para abrir ou editar</div>
+          </div>
+        </div>
+
+        <div class="summary-grid" id="history-kpis">
+          <div class="stat-box">
+            <div class="stat-label">Média Diária (Dias Reg.)</div>
+            <div class="stat-value" id="hist-avg-pts">0</div>
+            <div class="stat-hint" id="hist-reg-days">0 de 14 dias com registro</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Dias Dentro da Faixa</div>
+            <div class="stat-value" id="hist-in-range">0</div>
+            <div class="stat-hint" id="hist-range-label">Faixa: 22–28 pts</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Total Poupado (14d)</div>
+            <div class="stat-value" id="hist-total-saved">0</div>
+            <div class="stat-hint">Soma das sobras abaixo do teto</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Média Água (14d)</div>
+            <div class="stat-value" id="hist-avg-water">0</div>
+            <div class="stat-hint">Meta: 6 copos/dia</div>
+          </div>
+        </div>
+
+        <div class="bar-chart" id="history-chart"></div>
+
+        <div style="overflow-x: auto;">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Usados</th>
+                <th>Faixa</th>
+                <th>Poupado Dia</th>
+                <th>Água / Frutas / Latic.</th>
+                <th>Ação</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-ajustes" class="tab-panel" style="display: none;">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Sua Faixa Diária</div>
+            <div class="card-sub">Ajuste seu peso ou defina manualmente o mínimo e o máximo diário</div>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-save-settings">Salvar Ajustes</button>
+        </div>
+
+        <div class="config-grid">
+          <div class="field">
+            <label for="cfg-weight">Peso atual (kg)</label>
+            <input type="number" id="cfg-weight" step="0.1" min="30" max="250" />
+          </div>
+          <div class="field">
+            <label for="cfg-profile">Perfil</label>
+            <select id="cfg-profile">
+              <option value="adulto">Adulto</option>
+              <option value="jovem">Jovem</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cfg-min">Mínimo da Faixa Diária</label>
+            <input type="number" id="cfg-min" min="10" max="60" />
+          </div>
+          <div class="field">
+            <label for="cfg-max">Máximo da Faixa Diária</label>
+            <input type="number" id="cfg-max" min="12" max="70" />
+          </div>
+        </div>
+
+        <div style="margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="btn" id="btn-auto-range">Calcular Faixa pelo Peso e Perfil</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 14px;">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Backup e Dados Locais</div>
+            <div class="card-sub" id="backup-status-sub">Inclui seus registros diários, alimentos cadastrados na Calculadora e sua lista do Mercado.</div>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="btn btn-primary" id="btn-export-json">Exportar Backup (.json)</button>
+          <label class="btn" style="cursor: pointer;">
+            Importar Backup (.json)
+            <input type="file" id="import-json-input" accept="application/json,.json" style="display: none;" />
+          </label>
+          <button type="button" class="btn btn-danger" id="btn-reset-all">Apagar Todos os Dados</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="save-name-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="card-title" id="save-name-title" style="margin-bottom:4px;">Nomear a lista</div>
+      <div class="card-sub" id="save-name-sub" style="margin-bottom:12px;">Dê um nome à lista que está em "Minha Lista de Compras" antes de salvar.</div>
+      <input type="text" id="save-name-input" maxlength="60" placeholder="Ex.: Compras da semana" style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:10px; font-size:15px; font-family:inherit; background:var(--surface); color:var(--text); margin-bottom:14px;" />
+      <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+        <button type="button" class="btn" id="save-name-cancel">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="save-name-confirm">Salvar lista</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="edit-entry-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="card-title" style="margin-bottom:4px;">Editar Lançamento</div>
+      <div class="card-sub" style="margin-bottom:12px;">Ajuste o alimento, a refeição, a porção ou os pontos sem precisar apagar.</div>
+      <div style="display:grid; gap:10px; margin-bottom:14px;">
+        <div class="field">
+          <label for="edit-entry-meal">Refeição</label>
+          <select id="edit-entry-meal">
+            <option value="cafe">Café da Manhã</option>
+            <option value="principal">Refeição Principal</option>
+            <option value="lanche">Lanches</option>
+            <option value="jantar">Jantar</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="edit-entry-name">Alimento / Descrição</label>
+          <input type="text" id="edit-entry-name" />
+        </div>
+        <div style="display:grid; grid-template-columns: 1.5fr 1fr; gap:8px;">
+          <div class="field">
+            <label for="edit-entry-meta">Porção / Detalhe</label>
+            <input type="text" id="edit-entry-meta" placeholder="Ex.: 1 unidade" />
+          </div>
+          <div class="field">
+            <label for="edit-entry-pts">Pontos</label>
+            <input type="number" id="edit-entry-pts" step="0.5" min="0" max="100" />
+          </div>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+        <button type="button" class="btn" id="edit-entry-cancel">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="edit-entry-save">Salvar Alterações</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="confirm-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="card-title" id="confirm-modal-title" style="margin-bottom:6px;">Confirmar ação</div>
+      <div class="card-sub" id="confirm-modal-msg" style="margin-bottom:16px; font-size:13px; color:var(--text);"></div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+        <button type="button" class="btn" id="confirm-modal-cancel">Cancelar</button>
+        <button type="button" class="btn btn-danger" id="confirm-modal-ok">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "vigilantes_pontos_ativos_v7";
+
+    const MEALS = [
+      { id: "cafe", label: "Café da Manhã", sug: "Sugestão: 4–6 pts" },
+      { id: "principal", label: "Refeição Principal", sug: "Sugestão: 8–10 pts" },
+      { id: "lanche", label: "Lanches", sug: "Sugestão: 1–3 pts" },
+      { id: "jantar", label: "Jantar", sug: "Sugestão: 5–7 pts" }
+    ];
+
+    const DEFAULT_FOODS = [
+      { id: "f1", cat: "Frutas", name: "Banana prata", portion: "1 pequena", pts: 1 },
+      { id: "f2", cat: "Frutas", name: "Banana d'água", portion: "1 média", pts: 2 },
+      { id: "f3", cat: "Frutas", name: "Maçã fresca", portion: "1 média", pts: 1 },
+      { id: "f4", cat: "Frutas", name: "Mamão / Papaia", portion: "1 xícara", pts: 1 },
+      { id: "f5", cat: "Frutas", name: "Morango", portion: "1 xícara", pts: 0 },
+      { id: "f6", cat: "Frutas", name: "Melancia / Melão", portion: "1 xícara", pts: 1 },
+      { id: "f7", cat: "Frutas", name: "Tangerina", portion: "1 média", pts: 1 },
+      { id: "f8", cat: "Frutas", name: "Laranja (qualquer tipo)", portion: "1 pequena", pts: 1 },
+      { id: "f9", cat: "Frutas", name: "Pêra fresca", portion: "1 média", pts: 1 },
+      { id: "f10", cat: "Frutas", name: "Goiaba fresca", portion: "1 média", pts: 0 },
+      { id: "f11", cat: "Frutas", name: "Uva (qualquer tipo)", portion: "1 xícara", pts: 2 },
+      { id: "f12", cat: "Frutas", name: "Kiwi / Limão / Maracujá", portion: "1 unidade", pts: 0 },
+      { id: "f13", cat: "Frutas", name: "Abacaxi fresco", portion: "1 xícara", pts: 1 },
+      { id: "f14", cat: "Frutas", name: "Manga", portion: "1/2 xícara", pts: 1 },
+      { id: "h1", cat: "Hortaliças", name: "Salada / Folhas verdes em geral", portion: "1 xícara", pts: 0 },
+      { id: "h2", cat: "Hortaliças", name: "Tomate comum ou cereja (10 unid.)", portion: "1 porção", pts: 0 },
+      { id: "h3", cat: "Hortaliças", name: "Pepino / Abobrinha / Berinjela", portion: "1 xícara", pts: 0 },
+      { id: "h4", cat: "Hortaliças", name: "Brócolis / Couve-flor / Couve", portion: "1 xícara", pts: 0 },
+      { id: "h5", cat: "Hortaliças", name: "Cenoura", portion: "1 xícara", pts: 1 },
+      { id: "h6", cat: "Hortaliças", name: "Palmito / Cogumelo fresco", portion: "1 xícara", pts: 0 },
+      { id: "h7", cat: "Hortaliças", name: "Sopão Vigilantes do Peso®", portion: "1 xícara", pts: 0 },
+      { id: "l1", cat: "Leite e Derivados", name: "Leite desnatado", portion: "1 copo (240 ml)", pts: 2 },
+      { id: "l2", cat: "Leite e Derivados", name: "Leite semidesnatado", portion: "1 copo (240 ml)", pts: 3 },
+      { id: "l3", cat: "Leite e Derivados", name: "Leite integral", portion: "1 copo (240 ml)", pts: 4 },
+      { id: "l4", cat: "Leite e Derivados", name: "Leite de soja", portion: "1 copo (240 ml)", pts: 1 },
+      { id: "l5", cat: "Leite e Derivados", name: "Iogurte natural desnatado", portion: "1 pote (200 g)", pts: 2 },
+      { id: "l6", cat: "Leite e Derivados", name: "Iogurte natural integral", portion: "1 pote (200 g)", pts: 3 },
+      { id: "l7", cat: "Leite e Derivados", name: "Iogurte light sabor de frutas", portion: "1 pote (120 g)", pts: 1 },
+      { id: "l8", cat: "Leite e Derivados", name: "Queijo cottage", portion: "5 C.S.", pts: 2 },
+      { id: "l9", cat: "Leite e Derivados", name: "Queijo minas frescal light", portion: "1 fatia média (45 g)", pts: 1 },
+      { id: "l10", cat: "Leite e Derivados", name: "Queijo minas frescal comum", portion: "1 fatia média (45 g)", pts: 2 },
+      { id: "l11", cat: "Leite e Derivados", name: "Queijo prato light", portion: "2 fatias finas (30 g)", pts: 2 },
+      { id: "l12", cat: "Leite e Derivados", name: "Queijo duro/semiduro (prato, muçarela)", portion: "2 fatias finas (30 g)", pts: 3 },
+      { id: "l13", cat: "Leite e Derivados", name: "Ricota light", portion: "3 C.S.", pts: 1 },
+      { id: "l14", cat: "Leite e Derivados", name: "Requeijão 0% gordura", portion: "2 C.S.", pts: 0 },
+      { id: "l15", cat: "Leite e Derivados", name: "Requeijão light", portion: "2 C.S.", pts: 1 },
+      { id: "l16", cat: "Leite e Derivados", name: "Requeijão comum", portion: "2 C.S.", pts: 2 },
+      { id: "l17", cat: "Leite e Derivados", name: "Tofu (queijo de soja)", portion: "1/2 xícara ou 100 g", pts: 2 },
+      { id: "c1", cat: "Cereais e Pães", name: "Arroz branco ou integral cozido", portion: "1/2 xícara", pts: 2 },
+      { id: "c2", cat: "Cereais e Pães", name: "Feijão cozido em geral", portion: "1/2 xícara", pts: 2 },
+      { id: "c3", cat: "Cereais e Pães", name: "Macarrão cozido (qualquer tipo)", portion: "1 xícara", pts: 3 },
+      { id: "c4", cat: "Cereais e Pães", name: "Batata (inglesa, doce ou baroa) cozida", portion: "1 média", pts: 2 },
+      { id: "c5", cat: "Cereais e Pães", name: "Purê de batata", portion: "1/2 xícara", pts: 2 },
+      { id: "c6", cat: "Cereais e Pães", name: "Aipim ou mandioca cozida", portion: "1 pedaço", pts: 2 },
+      { id: "c7", cat: "Cereais e Pães", name: "Aveia em flocos cozida em água", portion: "1 xícara", pts: 2 },
+      { id: "c8", cat: "Cereais e Pães", name: "Granola", portion: "4 C.S.", pts: 2 },
+      { id: "c9", cat: "Cereais e Pães", name: "Corn flakes (sem açúcar)", portion: "1 xícara", pts: 2 },
+      { id: "c10", cat: "Cereais e Pães", name: "Pão francês", portion: "1 unidade", pts: 3 },
+      { id: "c11", cat: "Cereais e Pães", name: "Pão de fôrma light", portion: "1 fatia", pts: 1 },
+      { id: "c12", cat: "Cereais e Pães", name: "Pão de fôrma (outros tipos/integral)", portion: "1 fatia", pts: 2 },
+      { id: "c13", cat: "Cereais e Pães", name: "Pão árabe pequeno", portion: "1 unidade", pts: 1 },
+      { id: "c14", cat: "Cereais e Pães", name: "Biscoito cream cracker", portion: "4 unidades", pts: 3 },
+      { id: "c15", cat: "Cereais e Pães", name: "Biscoito água e sal", portion: "3 unidades", pts: 2 },
+      { id: "c16", cat: "Cereais e Pães", name: "Cereal em barra", portion: "1 unidade", pts: 2 },
+      { id: "c17", cat: "Cereais e Pães", name: "Pipoca sem óleo / micro-ondas light", portion: "3 xícaras", pts: 1 },
+      { id: "c18", cat: "Cereais e Pães", name: "Farofa simples", portion: "4 C.S.", pts: 2 },
+      { id: "p1", cat: "Carnes e Peixes", name: "Frango: peito sem pele", portion: "1 filé ou 1/2 peito", pts: 3 },
+      { id: "p2", cat: "Carnes e Peixes", name: "Frango: peito desfiado e cozido", portion: "1/2 xícara", pts: 2 },
+      { id: "p3", cat: "Carnes e Peixes", name: "Frango: sobrecoxa sem pele", portion: "1 unidade", pts: 3 },
+      { id: "p4", cat: "Carnes e Peixes", name: "Frango: coxa sem pele", portion: "1 unidade", pts: 1 },
+      { id: "p5", cat: "Carnes e Peixes", name: "Frango: moela", portion: "2 unidades", pts: 3 },
+      { id: "p6", cat: "Carnes e Peixes", name: "Carne bovina magra (alcatra, contrafilé)", portion: "1 filé", pts: 3 },
+      { id: "p7", cat: "Carnes e Peixes", name: "Carne bovina moída cozida", portion: "1/2 xícara", pts: 4 },
+      { id: "p8", cat: "Carnes e Peixes", name: "Carne bovina picada desfiada", portion: "1/2 xícara", pts: 3 },
+      { id: "p9", cat: "Carnes e Peixes", name: "Hambúrguer bovino", portion: "1 unidade", pts: 3 },
+      { id: "p10", cat: "Carnes e Peixes", name: "Ovo inteiro", portion: "1 unidade", pts: 2 },
+      { id: "p11", cat: "Carnes e Peixes", name: "Clara de ovo (1 unid. = 0 pt)", portion: "4 unidades", pts: 1 },
+      { id: "p12", cat: "Carnes e Peixes", name: "Peixe de carne branca (filé ou posta)", portion: "1 filé ou posta", pts: 3 },
+      { id: "p13", cat: "Carnes e Peixes", name: "Peixe de carne escura (salmão, atum, sardinha)", portion: "1 filé ou posta", pts: 4 },
+      { id: "p14", cat: "Carnes e Peixes", name: "Atum em água (escorrido)", portion: "1 lata (130 g)", pts: 2 },
+      { id: "p15", cat: "Carnes e Peixes", name: "Camarão sem casca", portion: "1/2 xícara", pts: 1 },
+      { id: "p16", cat: "Carnes e Peixes", name: "Frios de ave", portion: "1 fatia fina", pts: 1 },
+      { id: "o1", cat: "Oleosos e Doces", name: "Óleos / Azeite", portion: "1 c.c.", pts: 1 },
+      { id: "o2", cat: "Oleosos e Doces", name: "Margarina light / Maionese light", portion: "2 c.c.", pts: 1 },
+      { id: "o3", cat: "Oleosos e Doces", name: "Abacate", portion: "4 C.S.", pts: 1 },
+      { id: "o4", cat: "Oleosos e Doces", name: "Castanha de caju", portion: "14 unidades", pts: 4 },
+      { id: "o5", cat: "Oleosos e Doces", name: "Açúcar / Mel", portion: "1 C.S.", pts: 1 },
+      { id: "o6", cat: "Oleosos e Doces", name: "Chocolate (bombons)", portion: "2 unidades", pts: 4 },
+      { id: "o7", cat: "Oleosos e Doces", name: "Doce de leite comum", portion: "1 C.S.", pts: 1 },
+      { id: "o8", cat: "Oleosos e Doces", name: "Picolé de fruta", portion: "1 unidade", pts: 1 },
+      { id: "o9", cat: "Oleosos e Doces", name: "Pudim light (feito com leite desnatado)", portion: "1/2 xícara", pts: 1 },
+      { id: "o10", cat: "Oleosos e Doces", name: "Gelatina dietética", portion: "1/2 xícara", pts: 0 },
+      { id: "b1", cat: "Oleosos e Doces", name: "Café preto s/ açúcar / Refrigerante diet/light", portion: "1 porção", pts: 0 },
+      { id: "b2", cat: "Oleosos e Doces", name: "Suco de fruta fresco com polpa", portion: "1/2 xícara", pts: 1 },
+      { id: "b3", cat: "Oleosos e Doces", name: "Cerveja comum (1 lata) / Vinho (120 ml)", portion: "1 porção", pts: 3 },
+      { id: "r1", cat: "Restaurantes", name: "Fastfood: Hambúrguer pequeno simples", portion: "1 unidade", pts: 6 },
+      { id: "r2", cat: "Restaurantes", name: "Fastfood: Cheeseburguer pequeno simples", portion: "1 unidade", pts: 8 },
+      { id: "r3", cat: "Restaurantes", name: "Fastfood: Batata frita pequena", portion: "1 pacote pequeno", pts: 6 },
+      { id: "r4", cat: "Restaurantes", name: "Fastfood: Nugget de frango", portion: "6 unidades", pts: 8 },
+      { id: "r5", cat: "Restaurantes", name: "Fastfood: Milk shake pequeno", portion: "300 ml", pts: 9 },
+      { id: "r6", cat: "Restaurantes", name: "Bar: Coxinha de frango / Pastel de queijo", portion: "1 unidade média", pts: 5 },
+      { id: "r7", cat: "Restaurantes", name: "Italiana: Pizza 1/4 média (muçarela ou napolitana)", portion: "1/4 pizza (25 cm)", pts: 4 },
+      { id: "r8", cat: "Restaurantes", name: "Italiana: Pizza 1/4 média (calabresa ou portuguesa)", portion: "1/4 pizza (25 cm)", pts: 5 },
+      { id: "r9", cat: "Restaurantes", name: "Italiana: Parmegiana de frango", portion: "5x10 cm ou 1 xícara", pts: 10 },
+      { id: "r10", cat: "Restaurantes", name: "Árabe: Kafta no espeto / Quibe grande", portion: "1 unidade", pts: 10 },
+      { id: "r11", cat: "Restaurantes", name: "Árabe: Esfiha recheada", portion: "1 unidade", pts: 8 },
+      { id: "r12", cat: "Restaurantes", name: "Árabe: Hummus", portion: "4 C.S.", pts: 3 },
+      { id: "r13", cat: "Restaurantes", name: "Chinesa: Legumes chineses c/ frango", portion: "1 xícara", pts: 5 },
+      { id: "r14", cat: "Restaurantes", name: "Chinesa: Rolinho primavera (camarão ou frango)", portion: "1 unid. (10 cm)", pts: 4 },
+      { id: "r15", cat: "Restaurantes", name: "Japonesa: Sushi (maki, nigiri ou nori maki)", portion: "4 unidades", pts: 2 },
+      { id: "r16", cat: "Restaurantes", name: "Japonesa: Teriyaki de frango", portion: "equiv. 1 filé", pts: 6 },
+      { id: "r17", cat: "Restaurantes", name: "Japonesa: Tempura de camarão", portion: "4 unidades", pts: 12 },
+      { id: "r18", cat: "Restaurantes", name: "Mexicana: Taco de frango", portion: "1 unidade", pts: 5 },
+      { id: "r19", cat: "Restaurantes", name: "Mexicana: Fajita de frango", portion: "2 rolos", pts: 8 },
+      { id: "r20", cat: "Restaurantes", name: "Portuguesa: Arroz com brócolis", portion: "1 xícara", pts: 5 }
+    ];
+
+    const MARKET_TIPS = [
+      {
+        title: "0 pt e 1 pt para render o dia",
+        text: "Folhas, tomate, pepino, brócolis, morango, kiwi e requeijão 0% (0 pt) ou banana prata, maçã, pão de fôrma light e coxa de frango sem pele (1 pt) dão volume sem estourar a faixa."
+      },
+      {
+        title: "Trocas inteligentes de mercado",
+        text: "Em vez de leite integral (4 pts) ou queijo duro/muçarela (3 pts), priorize leite de soja (1 pt), desnatado (2 pts), minas frescal light (1 pt) ou ricota light (1 pt)."
+      },
+      {
+        title: "Proteínas com menor pontuação",
+        text: "Coxa de frango sem pele (1 pt), camarão sem casca (1 pt), atum em água (2 pts) e ovo inteiro (2 pts) ajudam a economizar pontos em relação a cortes mais gordurosos."
+      },
+      {
+        title: "Cuidado com oleosos, doces e bebidas",
+        text: "Chocolate (4 pts) e castanha de caju (4 pts) somam rápido. Prefira gelatina dietética (0 pt), picolé de fruta (1 pt), doce de leite comum (1 c.s. = 1 pt) e bebidas zero/diet (0 pt)."
+      }
+    ];
+
+    function normalizeText(str) {
+      return String(str || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9\s/]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function getAllFoods() {
+      const custom = Array.isArray(state.customFoods) ? state.customFoods : [];
+      return [...custom, ...DEFAULT_FOODS];
+    }
+
+    function getMarketFoods() {
+      return getAllFoods().filter((f) => f.cat !== "Restaurantes");
+    }
+
+    function getMinPtsByCategory() {
+      const minMap = new Map();
+      for (const f of getMarketFoods()) {
+        const cur = minMap.get(f.cat);
+        if (cur === undefined || f.pts < cur) {
+          minMap.set(f.cat, f.pts);
+        }
+      }
+      return minMap;
+    }
+
+    function isIdealMarketFood(food, minMap) {
+      const catMin = minMap.get(food.cat);
+      if (catMin === undefined) return food.pts <= 1;
+      return food.pts <= Math.max(1, catMin) && food.pts <= 2;
+    }
+
+    function upsertCustomFood({ name, portion, pts, cat, meta }) {
+      const cleanName = String(name || "").trim();
+      if (!cleanName) return null;
+      if (!Array.isArray(state.customFoods)) state.customFoods = [];
+
+      const norm = normalizeText(cleanName);
+      const existingIdx = state.customFoods.findIndex((f) => normalizeText(f.name) === norm);
+      const item = {
+        id: existingIdx >= 0 ? state.customFoods[existingIdx].id : `cust-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+        cat: cat || "Meus Cadastrados",
+        name: cleanName,
+        portion: (portion || "").trim() || meta || "1 porção cadastrada",
+        pts: Math.max(0, Math.round(Number(pts) * 10) / 10),
+        custom: true
+      };
+
+      if (existingIdx >= 0) {
+        state.customFoods[existingIdx] = item;
+      } else {
+        state.customFoods.unshift(item);
+      }
+      saveState();
+      populateFoodDatalist();
+      return item;
+    }
+
+    function removeCustomFood(foodId) {
+      if (!Array.isArray(state.customFoods)) return;
+      state.customFoods = state.customFoods.filter((f) => f.id !== foodId);
+      saveState();
+      populateFoodDatalist();
+      renderFoods();
+      renderMarket();
+      showToast("Alimento cadastrado removido da tabela.");
+    }
+
+    function getUserSavedFoodMap() {
+      const map = new Map();
+      for (const iso of Object.keys(state.days || {})) {
+        const dObj = state.days[iso];
+        if (!dObj || !dObj.meals) continue;
+        for (const m of MEALS) {
+          for (const it of (dObj.meals[m.id] || [])) {
+            const key = normalizeText(it.name);
+            if (key && typeof it.pts === "number" && !Number.isNaN(it.pts)) {
+              map.set(key, {
+                name: it.name,
+                portion: it.meta || "salvo no histórico",
+                pts: it.pts,
+                source: "Histórico"
+              });
+            }
+          }
+        }
+      }
+      return map;
+    }
+
+    function getTopFrequentFoods(limit = 8) {
+      const counts = new Map();
+      for (const iso of Object.keys(state.days || {})) {
+        const dObj = state.days[iso];
+        if (!dObj || !dObj.meals) continue;
+        for (const m of MEALS) {
+          for (const it of (dObj.meals[m.id] || [])) {
+            const key = normalizeText(it.name);
+            if (!key) continue;
+            const prev = counts.get(key);
+            if (prev) {
+              prev.count += 1;
+              prev.lastMeal = m.id;
+              prev.pts = Number(it.pts) || prev.pts;
+              prev.meta = it.meta || prev.meta;
+            } else {
+              counts.set(key, {
+                name: it.name,
+                pts: Number(it.pts) || 0,
+                meta: it.meta || "",
+                lastMeal: m.id,
+                count: 1
+              });
+            }
+          }
+        }
+      }
+      return Array.from(counts.values())
+        .filter((x) => x.count >= 2)
+        .sort((a, b) => b.count - a.count)
+        .slice(0, limit);
+    }
+
+    function findFoodPoints(query) {
+      const qNorm = normalizeText(query);
+      if (!qNorm) return null;
+
+      const allFoods = getAllFoods();
+
+      const exactTable = allFoods.find((f) => normalizeText(f.name) === qNorm);
+      if (exactTable) {
+        return {
+          ...exactTable,
+          source: exactTable.custom ? "Meus Cadastrados" : "Tabela",
+          matchType: "exato"
+        };
+      }
+
+      const userMap = getUserSavedFoodMap();
+      if (userMap.has(qNorm)) {
+        return { ...userMap.get(qNorm), matchType: "exato" };
+      }
+
+      const tokens = qNorm.split(" ").filter(Boolean);
+      const candidates = [];
+
+      for (const f of allFoods) {
+        const fNorm = normalizeText(f.name);
+        const srcLabel = f.custom ? "Meus Cadastrados" : "Tabela";
+        const bonus = f.custom ? 10 : 0;
+        const startsBonus = fNorm.startsWith(qNorm) ? 20 : 0;
+        if (fNorm.includes(qNorm) || qNorm.includes(fNorm)) {
+          candidates.push({ item: f, source: srcLabel, score: 100 + bonus + startsBonus - Math.abs(fNorm.length - qNorm.length) });
+        } else if (tokens.length > 0 && tokens.every((t) => fNorm.includes(t))) {
+          candidates.push({ item: f, source: srcLabel, score: 70 + bonus + startsBonus });
+        }
+      }
+
+      for (const [, val] of userMap.entries()) {
+        const uNorm = normalizeText(val.name);
+        if (uNorm.includes(qNorm) || qNorm.includes(uNorm)) {
+          candidates.push({ item: val, source: "Histórico", score: 85 });
+        }
+      }
+
+      if (!candidates.length) return null;
+      candidates.sort((a, b) => b.score - a.score);
+      return { ...candidates[0].item, source: candidates[0].source, matchType: "aproximado" };
+    }
+
+    function parsePtNum(val) {
+      if (typeof val === "number") return Number.isFinite(val) ? val : 0;
+      const cleaned = String(val || "").replace(",", ".").trim();
+      const n = parseFloat(cleaned);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function computeSheetPoints(kcal, fat, fiber, mode = "round") {
+      const c = Math.max(0, parsePtNum(kcal));
+      const g = Math.max(0, parsePtNum(fat));
+      const f = Math.max(0, parsePtNum(fiber));
+      const raw = (c / 50) + (g / 12) - (f / 5);
+      const clampedRaw = Math.max(0, raw);
+      const pts = mode === "exact"
+        ? Math.round(clampedRaw * 10) / 10
+        : Math.max(0, Math.round(clampedRaw));
+      return { raw, pts, c, g, f };
+    }
+
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function shiftDateISO(iso, deltaDays) {
+      const [y, m, d] = iso.split("-").map(Number);
+      const dt = new Date(y, m - 1, d + deltaDays);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+    }
+
+    function formatBRDate(iso) {
+      const [y, m, d] = iso.split("-");
+      return `${d}/${m}/${y}`;
+    }
+
+    function calcRangeFromWeight(weight, profile) {
+      const w = Number(weight) || 86;
+      const isYoung = profile === "jovem";
+      let min = 22, max = 28;
+      if (w < 68) { min = 18; max = 24; }
+      else if (w < 79) { min = 20; max = 26; }
+      else if (w < 90) { min = 22; max = 28; }
+      else if (w < 100) { min = 24; max = 30; }
+      else if (w < 113) { min = 26; max = 32; }
+      else if (w < 124) { min = 28; max = 34; }
+      else if (w < 136) { min = 29; max = 35; }
+      else if (w < 148) { min = 30; max = 36; }
+      else if (w < 158) { min = 31; max = 37; }
+      else { min = 32; max = 38; }
+      if (isYoung) { min += 2; max += 2; }
+      return { min, max };
+    }
+
+    function createEmptyDay() {
+      return {
+        meals: { cafe: [], principal: [], lanche: [], jantar: [] },
+        habits: { water: 0, produce: 0, dairy: 0 }
+      };
+    }
+
+    function normalizeSavedLists(parsed) {
+      const normItems = (arr) => (Array.isArray(arr) ? arr : []).map((m) => ({
+        ...m,
+        qty: Number(m.qty) || 1,
+        pts: Number(m.pts) || 0,
+        obs: typeof m.obs === "string" ? m.obs : "",
+        checked: false
+      }));
+      const mkId = () => `sl-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      if (Array.isArray(parsed.savedLists)) {
+        return parsed.savedLists
+          .filter((l) => l && Array.isArray(l.items))
+          .map((l) => ({
+            id: typeof l.id === "string" && l.id ? l.id : mkId(),
+            name: typeof l.name === "string" ? l.name : "",
+            savedAt: typeof l.savedAt === "string" ? l.savedAt : "",
+            items: normItems(l.items)
+          }));
+      }
+      const legacy = Array.isArray(parsed.savedMarketList) ? parsed.savedMarketList : [];
+      if (legacy.length) {
+        return [{
+          id: mkId(),
+          name: typeof parsed.savedMarketListName === "string" ? parsed.savedMarketListName : "",
+          savedAt: typeof parsed.savedMarketListAt === "string" ? parsed.savedMarketListAt : "",
+          items: normItems(legacy)
+        }];
+      }
+      return [];
+    }
+
+    function migrateAndValidateState(parsed) {
+      const rawMarket = Array.isArray(parsed.marketList) ? parsed.marketList : [];
+      const normalizedMarket = rawMarket.map((m) => ({
+        ...m,
+        obs: typeof m.obs === "string" ? m.obs : ""
+      }));
+      const rawLastMarket = Array.isArray(parsed.lastMarketList)
+        ? parsed.lastMarketList
+        : (normalizedMarket.length ? normalizedMarket : []);
+      const normalizedLastMarket = rawLastMarket.map((m) => ({
+        ...m,
+        obs: typeof m.obs === "string" ? m.obs : "",
+        checked: false
+      }));
+
+      const days = parsed.days && typeof parsed.days === "object" ? parsed.days : {};
+      for (const day of Object.values(days)) {
+        if (!day || typeof day !== "object") continue;
+        if (!day.meals || typeof day.meals !== "object") day.meals = {};
+        const oldLightMeal = Array.isArray(day.meals.leve) ? day.meals.leve : [];
+        const existingDinner = Array.isArray(day.meals.jantar) ? day.meals.jantar : [];
+        day.meals.jantar = [...oldLightMeal, ...existingDinner];
+        delete day.meals.leve;
+        if (!Array.isArray(day.meals.cafe)) day.meals.cafe = [];
+        if (!Array.isArray(day.meals.principal)) day.meals.principal = [];
+        if (!Array.isArray(day.meals.lanche)) day.meals.lanche = [];
+        if (!day.habits || typeof day.habits !== "object") {
+          day.habits = { water: 0, produce: 0, dairy: 0 };
+        }
+      }
+
+      return {
+        settings: {
+          weight: Number(parsed.settings?.weight) || 86,
+          profile: parsed.settings?.profile === "jovem" ? "jovem" : "adulto",
+          minPts: Math.max(1, Number(parsed.settings?.minPts) || 22),
+          maxPts: Math.max(1, Number(parsed.settings?.maxPts) || 28)
+        },
+        customFoods: Array.isArray(parsed.customFoods) ? parsed.customFoods : [],
+        marketList: normalizedMarket,
+        lastMarketList: normalizedLastMarket,
+        savedLists: normalizeSavedLists(parsed),
+        marketListName: typeof parsed.marketListName === "string" ? parsed.marketListName : "",
+        lastBackupAt: typeof parsed.lastBackupAt === "string" ? parsed.lastBackupAt : "",
+        days
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY)
+          || localStorage.getItem("vigilantes_pontos_ativos_v6")
+          || localStorage.getItem("vigilantes_pontos_ativos_v5")
+          || localStorage.getItem("vigilantes_pontos_ativos_v4")
+          || localStorage.getItem("vigilantes_pontos_ativos_v3")
+          || localStorage.getItem("vigilantes_pontos_ativos_v2")
+          || localStorage.getItem("vigilantes_pontos_ativos_v1");
+        if (raw) {
+          return migrateAndValidateState(JSON.parse(raw));
+        }
+      } catch (e) {
+        console.error(e);
+      }
+      return {
+        settings: { weight: 86, profile: "adulto", minPts: 22, maxPts: 28 },
+        customFoods: [],
+        marketList: [],
+        lastMarketList: [],
+        savedLists: [],
+        marketListName: "",
+        lastBackupAt: "",
+        days: {}
+      };
+    }
+
+    let state = loadState();
+    let currentDate = getTodayISO();
+    let selectedCategory = "Todos";
+    let selectedMarketCategory = "Todos";
+    let activeAlimentosSubtab = "tabela";
+    let manualPointsOverride = false;
+    let editingMarketObsId = null;
+    let marketShopFocusMode = false;
+    let editingEntryContext = null;
+
+    function saveState({ updateMarketSnapshot = false } = {}) {
+      if (updateMarketSnapshot && Array.isArray(state.marketList) && state.marketList.length) {
+        snapshotLastMarketList(state.marketList);
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function ensureDay(iso) {
+      if (!state.days[iso]) {
+        state.days[iso] = createEmptyDay();
+      }
+      return state.days[iso];
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById("confirm-modal-title").textContent = title;
+      document.getElementById("confirm-modal-msg").textContent = message;
+      const modal = document.getElementById("confirm-modal");
+      modal.style.display = "flex";
+      const okBtn = document.getElementById("confirm-modal-ok");
+      const cancelBtn = document.getElementById("confirm-modal-cancel");
+      const cleanup = () => {
+        modal.style.display = "none";
+        okBtn.onclick = null;
+        cancelBtn.onclick = null;
+      };
+      cancelBtn.onclick = cleanup;
+      okBtn.onclick = () => {
+        cleanup();
+        onConfirm();
+      };
+    }
+
+    function getDayTotalPts(dayObj) {
+      let sum = 0;
+      for (const m of MEALS) {
+        for (const item of (dayObj.meals[m.id] || [])) {
+          sum += Number(item.pts) || 0;
+        }
+      }
+      return Math.round(sum * 10) / 10;
+    }
+
+    function getWeeklySavedUpTo(iso) {
+      const maxPts = Number(state.settings.maxPts) || 28;
+      let totalSaved = 0;
+      for (let i = 6; i >= 1; i--) {
+        const dISO = shiftDateISO(iso, -i);
+        const dObj = state.days[dISO];
+        if (!dObj) continue;
+        const used = getDayTotalPts(dObj);
+        if (used > 0 && used < maxPts) {
+          totalSaved += Math.round((maxPts - used) * 10) / 10;
+        }
+      }
+      return Math.round(totalSaved * 10) / 10;
+    }
+
+    function populateFoodDatalist() {
+      const dl = document.getElementById("food-suggestions");
+      if (!dl) return;
+      const userMap = getUserSavedFoodMap();
+      const names = new Set(getAllFoods().map((f) => f.name));
+      for (const val of userMap.values()) {
+        names.add(val.name);
+      }
+      dl.innerHTML = Array.from(names)
+        .map((n) => `<option value="${escapeHTML(n)}"></option>`)
+        .join("");
+    }
+
+    function renderFrequentChips() {
+      const wrap = document.getElementById("frequent-chips-wrap");
+      if (!wrap) return;
+      const frequent = getTopFrequentFoods(7);
+      if (!frequent.length) {
+        wrap.style.display = "none";
+        wrap.innerHTML = "";
+        return;
+      }
+      wrap.style.display = "flex";
+      wrap.innerHTML = `<span class="card-sub" style="font-weight:700;">Frequentes:</span>` + frequent.map((f, idx) => `
+        <button type="button" class="fav-chip" data-freq-idx="${idx}" title="Adicionar ${escapeHTML(f.name)} (${f.pts} pts)">
+          + ${escapeHTML(f.name)} (${f.pts})
+        </button>
+      `).join("");
+
+      wrap.querySelectorAll("[data-freq-idx]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = frequent[Number(btn.getAttribute("data-freq-idx"))];
+          if (!item) return;
+          const selectedMeal = document.getElementById("quick-meal").value || item.lastMeal || "cafe";
+          const found = findFoodPoints(item.name);
+          addEntry(selectedMeal, item.name, item.pts, item.meta || "", found, 1);
+        });
+      });
+    }
+
+    function syncQuickLookup(forceFillPts = true) {
+      const nameInput = document.getElementById("quick-name");
+      const ptsInput = document.getElementById("quick-pts");
+      const mult = Number(document.getElementById("quick-mult").value) || 1;
+      const statusEl = document.getElementById("quick-match-status");
+      const badgeEl = document.getElementById("quick-match-badge");
+
+      const q = nameInput.value.trim();
+      if (!q) {
+        manualPointsOverride = false;
+        if (forceFillPts) ptsInput.value = "";
+        statusEl.textContent = "Digite um alimento para preencher os pontos automaticamente.";
+        badgeEl.textContent = "Auto-busca pronta";
+        badgeEl.className = "match-badge unmatched";
+        return null;
+      }
+
+      const found = findFoodPoints(q);
+      if (found) {
+        const scaled = Math.round(found.pts * mult * 10) / 10;
+        if (forceFillPts && !manualPointsOverride) {
+          ptsInput.value = scaled;
+        }
+        statusEl.textContent = `${found.name} (${found.portion}) → ${scaled} pt${scaled === 1 ? "" : "s"} [${found.source}]`;
+        badgeEl.textContent = `Encontrado: ${scaled} pts`;
+        badgeEl.className = "match-badge";
+        return { ...found, scaled };
+      } else {
+        statusEl.textContent = "Não encontrado na tabela. Digite os pontos manualmente ou cadastre na Calculadora.";
+        badgeEl.textContent = "Sem correspondência";
+        badgeEl.className = "match-badge unmatched";
+        return null;
+      }
+    }
+
+    function detectHabitInfo(foodInfo, name, quantity = 1) {
+      const cat = foodInfo?.cat || findFoodPoints(name)?.cat || "";
+      const habitKey = cat === "Frutas" || cat === "Hortaliças"
+        ? "produce"
+        : (cat === "Leite e Derivados" ? "dairy" : "");
+      return {
+        habitKey,
+        habitPortions: habitKey ? Math.max(0, Number(quantity) || 1) : 0
+      };
+    }
+
+    function addEntry(mealId, name, pts, meta = "", foodInfo = null, quantity = 1) {
+      const dayObj = ensureDay(currentDate);
+      const cleanPts = Math.max(0, Math.round(Number(pts) * 10) / 10);
+      const { habitKey, habitPortions } = detectHabitInfo(foodInfo, name, quantity);
+      dayObj.meals[mealId].push({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        name: name.trim(),
+        pts: cleanPts,
+        meta,
+        habitKey,
+        habitPortions
+      });
+      saveState();
+      populateFoodDatalist();
+      renderAll();
+      showToast(`Adicionado: ${name.trim()} (${cleanPts} pts)`);
+    }
+
+    function openEditEntryModal(mealId, entryId) {
+      const dayObj = ensureDay(currentDate);
+      const item = (dayObj.meals[mealId] || []).find((it) => it.id === entryId);
+      if (!item) return;
+      editingEntryContext = { mealId, entryId };
+      document.getElementById("edit-entry-meal").value = mealId;
+      document.getElementById("edit-entry-name").value = item.name || "";
+      document.getElementById("edit-entry-meta").value = item.meta || "";
+      document.getElementById("edit-entry-pts").value = item.pts ?? 0;
+      document.getElementById("edit-entry-modal").style.display = "flex";
+      setTimeout(() => document.getElementById("edit-entry-name").focus(), 30);
+    }
+
+    function closeEditEntryModal() {
+      document.getElementById("edit-entry-modal").style.display = "none";
+      editingEntryContext = null;
+    }
+
+    function saveEditedEntry() {
+      if (!editingEntryContext) return;
+      const { mealId, entryId } = editingEntryContext;
+      const dayObj = ensureDay(currentDate);
+      const list = dayObj.meals[mealId] || [];
+      const idx = list.findIndex((it) => it.id === entryId);
+      if (idx === -1) {
+        closeEditEntryModal();
+        return;
+      }
+      const nextMeal = document.getElementById("edit-entry-meal").value || mealId;
+      const nextName = document.getElementById("edit-entry-name").value.trim();
+      const nextMeta = document.getElementById("edit-entry-meta").value.trim();
+      const nextPts = Math.max(0, Math.round((Number(document.getElementById("edit-entry-pts").value) || 0) * 10) / 10);
+      if (!nextName) {
+        showToast("Informe o nome do alimento.");
+        return;
+      }
+      const multMatch = nextMeta.match(/^\s*(\d+(?:[.,]\d+)?)x\s*\(/i);
+      const qty = multMatch ? Number(multMatch[1].replace(",", ".")) : 1;
+      const { habitKey, habitPortions } = detectHabitInfo(null, nextName, qty);
+      const updated = {
+        ...list[idx],
+        name: nextName,
+        meta: nextMeta,
+        pts: nextPts,
+        habitKey,
+        habitPortions
+      };
+      if (nextMeal === mealId) {
+        list[idx] = updated;
+      } else {
+        list.splice(idx, 1);
+        dayObj.meals[nextMeal].push(updated);
+      }
+      closeEditEntryModal();
+      saveState();
+      renderAll();
+      showToast("Lançamento atualizado!");
+    }
+
+    function removeEntry(mealId, entryId) {
+      const dayObj = ensureDay(currentDate);
+      dayObj.meals[mealId] = dayObj.meals[mealId].filter((it) => it.id !== entryId);
+      saveState();
+      renderAll();
+      showToast("Item removido");
+    }
+
+    function copyYesterdayMeals() {
+      const prevISO = shiftDateISO(currentDate, -1);
+      const prevDay = state.days[prevISO];
+      if (!prevDay || !prevDay.meals) {
+        showToast(`Nenhum registro encontrado em ${formatBRDate(prevISO)}.`);
+        return;
+      }
+      let totalItems = 0;
+      for (const m of MEALS) {
+        totalItems += (prevDay.meals[m.id] || []).length;
+      }
+      if (!totalItems) {
+        showToast(`O dia ${formatBRDate(prevISO)} não possui itens lançados.`);
+        return;
+      }
+
+      const executeCopy = () => {
+        const curDay = ensureDay(currentDate);
+        for (const m of MEALS) {
+          const srcList = prevDay.meals[m.id] || [];
+          const cloned = srcList.map((it, idx) => ({
+            ...it,
+            id: `${Date.now()}-${m.id}-${idx}-${Math.random().toString(36).slice(2, 5)}`
+          }));
+          curDay.meals[m.id] = [...(curDay.meals[m.id] || []), ...cloned];
+        }
+        saveState();
+        renderAll();
+        showToast(`${totalItems} iten${totalItems === 1 ? "" : "s"} copiado${totalItems === 1 ? "" : "s"} de ${formatBRDate(prevISO)}!`);
+      };
+
+      const curTotal = getDayTotalPts(ensureDay(currentDate));
+      if (curTotal > 0) {
+        openConfirmModal(
+          "Copiar dia anterior",
+          `O dia ${formatBRDate(currentDate)} já possui itens lançados. Deseja adicionar os ${totalItems} itens de ${formatBRDate(prevISO)} mesmo assim?`,
+          executeCopy
+        );
+      } else {
+        executeCopy();
+      }
+    }
+
+    function adjustHabit(key, delta) {
+      const dayObj = ensureDay(currentDate);
+      const next = Math.max(0, Math.min(20, (dayObj.habits[key] || 0) + delta));
+      dayObj.habits[key] = next;
+      saveState();
+      renderHabits();
+      renderHistory();
+    }
+
+    function updateCalculatorView() {
+      const kcalVal = document.getElementById("calc-kcal").value;
+      const fatVal = document.getElementById("calc-fat").value;
+      const fiberVal = document.getElementById("calc-fiber").value;
+      const mode = document.getElementById("calc-round").value;
+
+      const hasAny = kcalVal !== "" || fatVal !== "" || fiberVal !== "";
+      const res = computeSheetPoints(kcalVal, fatVal, fiberVal, mode);
+
+      document.getElementById("calc-output-pts").textContent = hasAny ? `${res.pts} pt${res.pts === 1 ? "" : "s"}` : "0 pt";
+      document.getElementById("calc-raw-detail").textContent = hasAny
+        ? `Cálculo exato: ${res.raw.toFixed(2).replace(".", ",")} (${res.c} kcal, ${res.g}g gord, ${res.f}g fibra)`
+        : "Preencha calorias, gordura ou fibra para calcular";
+      return { hasAny, res };
+    }
+
+    function addFoodToMarket(food) {
+      if (!food) return;
+      if (!Array.isArray(state.marketList)) state.marketList = [];
+      const existing = state.marketList.find((m) => m.name === food.name && m.cat === food.cat);
+      let targetId;
+      if (existing) {
+        existing.qty = (Number(existing.qty) || 1) + 1;
+        targetId = existing.id;
+      } else {
+        targetId = `mkt-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`;
+        state.marketList.push({
+          id: targetId,
+          name: food.name,
+          cat: food.cat,
+          portion: food.portion,
+          pts: Number(food.pts) || 0,
+          qty: 1,
+          obs: "",
+          checked: false
+        });
+      }
+      editingMarketObsId = targetId;
+      saveState({ updateMarketSnapshot: true });
+      renderMarket();
+      const inputEl = document.getElementById(`mkt-obs-input-${targetId}`);
+      if (inputEl) {
+        inputEl.focus();
+      }
+      showToast(`"${food.name}" adicionado! Adicione uma observação se desejar.`);
+    }
+
+    function addIdealMarketPack() {
+      const minMap = getMinPtsByCategory();
+      const idealFoods = getMarketFoods().filter((f) => isIdealMarketFood(f, minMap));
+      const picksByCat = new Map();
+      for (const f of idealFoods) {
+        if (!picksByCat.has(f.cat)) {
+          picksByCat.set(f.cat, f);
+        }
+      }
+      const chosen = Array.from(picksByCat.values()).slice(0, 8);
+      if (!chosen.length) {
+        showToast("Nenhum produto ideal encontrado.");
+        return;
+      }
+      if (!Array.isArray(state.marketList)) state.marketList = [];
+      let addedCount = 0;
+      for (const f of chosen) {
+        const exists = state.marketList.some((m) => normalizeText(m.name) === normalizeText(f.name));
+        if (!exists) {
+          state.marketList.push({
+            id: `mkt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            name: f.name,
+            cat: f.cat,
+            portion: f.portion,
+            pts: Number(f.pts) || 0,
+            qty: 1,
+            obs: "",
+            checked: false
+          });
+          addedCount++;
+        }
+      }
+      saveState({ updateMarketSnapshot: true });
+      renderMarket();
+      showToast(addedCount > 0 ? `${addedCount} opções ideais adicionadas à lista!` : "As opções ideais já estão na lista.");
+    }
+
+    function toggleMarketItemChecked(itemId) {
+      const item = (state.marketList || []).find((m) => m.id === itemId);
+      if (!item) return;
+      item.checked = !item.checked;
+      saveState({ updateMarketSnapshot: true });
+      renderMarket();
+    }
+
+    function changeMarketItemQty(itemId, delta) {
+      const list = state.marketList || [];
+      const idx = list.findIndex((m) => m.id === itemId);
+      if (idx === -1) return;
+      const nextQty = (Number(list[idx].qty) || 1) + delta;
+      if (nextQty <= 0) {
+        if (editingMarketObsId === itemId) editingMarketObsId = null;
+        list.splice(idx, 1);
+      } else {
+        list[idx].qty = nextQty;
+      }
+      saveState({ updateMarketSnapshot: true });
+      renderMarket();
+    }
+
+    function saveMarketItemObs(itemId, newObs) {
+      const item = (state.marketList || []).find((m) => m.id === itemId);
+      if (!item) return;
+      item.obs = String(newObs || "").trim();
+      editingMarketObsId = null;
+      saveState({ updateMarketSnapshot: true });
+      renderMarket();
+      showToast(item.obs ? `Observação salva: "${item.obs}"` : "Observação removida.");
+    }
+
+    function removeMarketItem(itemId) {
+      if (editingMarketObsId === itemId) editingMarketObsId = null;
+      state.marketList = (state.marketList || []).filter((m) => m.id !== itemId);
+      saveState({ updateMarketSnapshot: true });
+      renderMarket();
+      showToast("Item removido da lista do Mercado.");
+    }
+
+    function formatNowBR() {
+      const now = new Date();
+      const d = String(now.getDate()).padStart(2, "0");
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const y = now.getFullYear();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      return `${d}/${m}/${y} às ${hh}:${mm}`;
+    }
+
+    let renamingSavedId = null;
+    const expandedSavedIds = new Set();
+
+    function openSaveNameModal() {
+      const list = Array.isArray(state.marketList) ? state.marketList : [];
+      if (!list.length) {
+        showToast("Adicione itens à lista antes de salvar.");
+        return;
+      }
+      renamingSavedId = null;
+      document.getElementById("save-name-title").textContent = "Nomear a lista";
+      document.getElementById("save-name-sub").textContent = 'Dê um nome à lista que está em "Minha Lista de Compras" antes de salvar.';
+      document.getElementById("save-name-confirm").textContent = "Salvar lista";
+      const input = document.getElementById("save-name-input");
+      input.value = state.marketListName || "";
+      document.getElementById("save-name-modal").style.display = "flex";
+      setTimeout(() => { input.focus(); input.select(); }, 30);
+    }
+
+    function openRenameSavedModal(id) {
+      const entry = (state.savedLists || []).find((l) => l.id === id);
+      if (!entry) return;
+      renamingSavedId = id;
+      document.getElementById("save-name-title").textContent = "Renomear lista salva";
+      document.getElementById("save-name-sub").textContent = "Digite o novo nome desta lista.";
+      document.getElementById("save-name-confirm").textContent = "Salvar nome";
+      const input = document.getElementById("save-name-input");
+      input.value = entry.name || "";
+      document.getElementById("save-name-modal").style.display = "flex";
+      setTimeout(() => { input.focus(); input.select(); }, 30);
+    }
+
+    function closeSaveNameModal() {
+      document.getElementById("save-name-modal").style.display = "none";
+      renamingSavedId = null;
+    }
+
+    function confirmSaveWithName() {
+      const name = document.getElementById("save-name-input").value.trim();
+      if (renamingSavedId) {
+        const entry = (state.savedLists || []).find((l) => l.id === renamingSavedId);
+        if (entry) {
+          entry.name = name;
+          saveState();
+          renderSavedMarketList();
+          showToast("Lista renomeada.");
+        }
+        closeSaveNameModal();
+        return;
+      }
+      state.marketListName = name;
+      const marketInput = document.getElementById("market-list-name");
+      if (marketInput) marketInput.value = name;
+      closeSaveNameModal();
+      saveCurrentMarketList();
+    }
+
+    function saveCurrentMarketList() {
+      const list = Array.isArray(state.marketList) ? state.marketList : [];
+      if (!list.length) {
+        showToast("Adicione itens à lista antes de salvar.");
+        return;
+      }
+      const items = list.map((it) => ({
+        id: it.id || `mkt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        name: it.name,
+        cat: it.cat || "Outros",
+        portion: it.portion || "",
+        pts: Number(it.pts) || 0,
+        qty: Number(it.qty) || 1,
+        obs: typeof it.obs === "string" ? it.obs : "",
+        checked: false
+      }));
+      const entry = {
+        id: `sl-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        name: (state.marketListName || "").trim(),
+        savedAt: formatNowBR(),
+        items
+      };
+      state.savedLists = [entry, ...(Array.isArray(state.savedLists) ? state.savedLists : [])];
+      expandedSavedIds.add(entry.id);
+      snapshotLastMarketList(items);
+      saveState();
+      switchTab("alimentos");
+      switchAlimentosSubtab("salva");
+      showToast(`Lista${entry.name ? ` "${entry.name}"` : ""} salva! Veja em Lista Salva.`);
+    }
+
+    function savedListTotals(items) {
+      const units = items.reduce((acc, it) => acc + (Number(it.qty) || 1), 0);
+      const pts = Math.round(items.reduce((acc, it) => acc + ((Number(it.pts) || 0) * (Number(it.qty) || 1)), 0) * 10) / 10;
+      return { units, pts };
+    }
+
+    function buildSavedMarketText(entry) {
+      if (!entry || !Array.isArray(entry.items) || !entry.items.length) return "";
+      const list = entry.items;
+      const { units, pts } = savedListTotals(list);
+      const byCat = new Map();
+      for (const it of list) {
+        const c = it.cat || "Outros";
+        if (!byCat.has(c)) byCat.set(c, []);
+        byCat.get(c).push(it);
+      }
+      const lines = [
+        `*${(entry.name || "").trim() || "Lista de Mercado Salva"} — PontosAtivos™*`,
+        entry.savedAt ? `Salva em: ${entry.savedAt}` : "",
+        `Itens: ${units} | Pontos: ${pts} pts`,
+        ""
+      ];
+      for (const [catName, items] of byCat.entries()) {
+        lines.push(`*${catName}*`);
+        for (const it of items) {
+          const qty = Number(it.qty) || 1;
+          const itemPts = Math.round((Number(it.pts) || 0) * qty * 10) / 10;
+          const obsSuffix = it.obs ? ` — _Obs: ${it.obs}_` : "";
+          lines.push(`[ ] ${qty}x ${it.name} (${it.portion} • ${itemPts} pt${itemPts === 1 ? "" : "s"})${obsSuffix}`);
+        }
+        lines.push("");
+      }
+      return lines.join("\n").trim();
+    }
+
+    function loadSavedListIntoCurrent(id) {
+      const entry = (state.savedLists || []).find((l) => l.id === id);
+      if (!entry || !entry.items.length) {
+        showToast("Lista não encontrada.");
+        return;
+      }
+      const applyLoad = () => {
+        state.marketList = entry.items.map((it, idx) => ({
+          id: `mkt-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 5)}`,
+          name: it.name,
+          cat: it.cat || "Outros",
+          portion: it.portion || "",
+          pts: Number(it.pts) || 0,
+          qty: Number(it.qty) || 1,
+          obs: typeof it.obs === "string" ? it.obs : "",
+          checked: false
+        }));
+        state.marketListName = entry.name || "";
+        saveState({ updateMarketSnapshot: true });
+        switchAlimentosSubtab("mercado");
+        showToast("Lista carregada em \"Minha Lista de Compras\"!");
+      };
+
+      if ((state.marketList || []).length) {
+        openConfirmModal(
+          "Substituir lista atual",
+          `Substituir a lista atual pelos itens de "${entry.name || "Lista sem nome"}"?`,
+          applyLoad
+        );
+      } else {
+        applyLoad();
+      }
+    }
+
+    function deleteSavedList(id) {
+      const entry = (state.savedLists || []).find((l) => l.id === id);
+      if (!entry) return;
+      openConfirmModal(
+        "Apagar lista salva",
+        `Tem certeza que deseja apagar "${entry.name || "Lista sem nome"}"?`,
+        () => {
+          state.savedLists = state.savedLists.filter((l) => l.id !== id);
+          expandedSavedIds.delete(id);
+          saveState();
+          renderSavedMarketList();
+          showToast("Lista apagada.");
+        }
+      );
+    }
+
+    function renderSavedMarketList() {
+      const lists = Array.isArray(state.savedLists) ? state.savedLists : [];
+      document.getElementById("saved-list-meta").textContent = lists.length
+        ? `${lists.length} lista${lists.length === 1 ? "" : "s"} salva${lists.length === 1 ? "" : "s"} • a mais recente aparece primeiro`
+        : "Nenhuma lista salva ainda";
+
+      const container = document.getElementById("saved-list-content");
+      if (!lists.length) {
+        container.innerHTML = `<div class="empty-msg" style="padding: 24px 12px;">Você ainda não salvou nenhuma lista. Vá em <strong>Mercado</strong>, adicione os produtos desejados e clique em <strong>Salvar lista</strong>.</div>`;
+        return;
+      }
+
+      container.innerHTML = lists.map((entry) => {
+        const items = entry.items || [];
+        const { units, pts } = savedListTotals(items);
+        const title = (entry.name || "").trim() || "Lista sem nome";
+
+        const byCat = new Map();
+        for (const it of items) {
+          const c = it.cat || "Outros";
+          if (!byCat.has(c)) byCat.set(c, []);
+          byCat.get(c).push(it);
+        }
+        const groupsHTML = Array.from(byCat.entries()).map(([catName, catItems]) => {
+          const catPts = Math.round(catItems.reduce((sum, x) => sum + ((Number(x.pts) || 0) * (Number(x.qty) || 1)), 0) * 10) / 10;
+          const rowsHTML = catItems.map((it) => {
+            const qty = Number(it.qty) || 1;
+            const itemPts = Math.round((Number(it.pts) || 0) * qty * 10) / 10;
+            const obsHTML = it.obs ? `<div class="market-obs-line">Obs.: ${escapeHTML(it.obs)}</div>` : "";
+            return `
+              <div class="market-item-row">
+                <div style="min-width: 0; flex: 1;">
+                  <div class="market-item-title" style="font-weight: 700;">${qty}x ${escapeHTML(it.name)}</div>
+                  <div class="entry-meta">${escapeHTML(it.portion)} • ${itemPts} pt${itemPts === 1 ? "" : "s"}</div>
+                  ${obsHTML}
+                </div>
+                <span class="pts-tag">${itemPts} pt${itemPts === 1 ? "" : "s"}</span>
+              </div>`;
+          }).join("");
+          return `
+            <div class="market-section-group">
+              <div class="market-section-head">
+                <strong style="font-size: 13px;">${escapeHTML(catName)}</strong>
+                <span class="pts-tag">${catPts} pts</span>
+              </div>
+              ${rowsHTML}
+            </div>`;
+        }).join("");
+
+        const id = escapeHTML(entry.id);
+        return `
+          <details class="card" data-saved-id="${id}" style="box-shadow: none; margin-bottom: 10px; padding: 0;" ${expandedSavedIds.has(entry.id) ? "open" : ""}>
+            <summary style="cursor: pointer; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+              <span style="min-width: 0;">
+                <strong style="font-size: 15px;">${escapeHTML(title)}</strong>
+                <span class="card-sub" style="display: block;">Salva em ${escapeHTML(entry.savedAt || "—")} • ${items.length} produto${items.length === 1 ? "" : "s"} (${units} unid.)</span>
+              </span>
+              <span class="pts-tag">${pts} pts</span>
+            </summary>
+            <div style="padding: 0 14px 14px;">
+              <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px;">
+                <button type="button" class="btn btn-sm btn-primary" data-saved-action="load" data-saved-id="${id}">Carregar na Lista Atual</button>
+                <button type="button" class="btn btn-sm btn-whatsapp" data-saved-action="whatsapp" data-saved-id="${id}">WhatsApp</button>
+                <button type="button" class="btn btn-sm" data-saved-action="copy" data-saved-id="${id}">Copiar</button>
+                <button type="button" class="btn btn-sm" data-saved-action="rename" data-saved-id="${id}">Renomear</button>
+                <button type="button" class="btn btn-sm btn-danger" data-saved-action="delete" data-saved-id="${id}">Apagar</button>
+              </div>
+              ${groupsHTML}
+            </div>
+          </details>`;
+      }).join("");
+    }
+
+    function snapshotLastMarketList(list) {
+      if (!Array.isArray(list) || !list.length) return;
+      state.lastMarketList = list.map((it) => ({
+        id: it.id || `mkt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        name: it.name,
+        cat: it.cat || "Outros",
+        portion: it.portion || "",
+        pts: Number(it.pts) || 0,
+        qty: Number(it.qty) || 1,
+        obs: typeof it.obs === "string" ? it.obs : "",
+        checked: false
+      }));
+    }
+
+    function clearMarketList() {
+      if (!(state.marketList || []).length) return;
+      snapshotLastMarketList(state.marketList);
+      editingMarketObsId = null;
+      state.marketList = [];
+      state.marketListName = "";
+      saveState();
+      renderMarket();
+      showToast("Lista do Mercado limpa.");
+    }
+
+    async function copyTextToClipboard(text) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (e) {
+        // fallback below
+      }
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    function buildWhatsAppMarketText() {
+      const list = state.marketList || [];
+      if (!list.length) return "";
+
+      const totalUnits = list.reduce((acc, it) => acc + (Number(it.qty) || 1), 0);
+      const totalPts = Math.round(list.reduce((acc, it) => acc + ((Number(it.pts) || 0) * (Number(it.qty) || 1)), 0) * 10) / 10;
+
+      const byCat = new Map();
+      for (const it of list) {
+        const c = it.cat || "Outros";
+        if (!byCat.has(c)) byCat.set(c, []);
+        byCat.get(c).push(it);
+      }
+
+      const lines = [
+        `*${(state.marketListName || "").trim() || "Lista de Mercado"} — PontosAtivos™*`,
+        `Data: ${formatBRDate(getTodayISO())} | Itens: ${totalUnits} | Pontos: ${totalPts} pts`,
+        ""
+      ];
+
+      for (const [catName, items] of byCat.entries()) {
+        lines.push(`*${catName}*`);
+        for (const it of items) {
+          const qty = Number(it.qty) || 1;
+          const itemPts = Math.round((Number(it.pts) || 0) * qty * 10) / 10;
+          const checkMark = it.checked ? "[x]" : "[ ]";
+          const obsSuffix = it.obs ? ` — _Obs: ${it.obs}_` : "";
+          lines.push(`${checkMark} ${qty}x ${it.name} (${it.portion} • ${itemPts} pt${itemPts === 1 ? "" : "s"})${obsSuffix}`);
+        }
+        lines.push("");
+      }
+
+      return lines.join("\n").trim();
+    }
+
+    function shareMarketToWhatsApp() {
+      const text = buildWhatsAppMarketText();
+      if (!text) {
+        showToast("Adicione itens à lista antes de compartilhar.");
+        return;
+      }
+      const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+      showToast("Abrindo WhatsApp com a lista de mercado...");
+    }
+
+    async function copyMarketText() {
+      const text = buildWhatsAppMarketText();
+      if (!text) {
+        showToast("Adicione itens à lista antes de copiar.");
+        return;
+      }
+      await copyTextToClipboard(text);
+      showToast("Lista copiada para colar no WhatsApp!");
+    }
+
+    function renderMarket() {
+      const layoutEl = document.getElementById("market-layout-grid");
+      const shopModeBtn = document.getElementById("btn-market-shop-mode");
+      if (layoutEl) {
+        layoutEl.classList.toggle("shop-focus-mode", marketShopFocusMode);
+      }
+      if (shopModeBtn) {
+        shopModeBtn.textContent = marketShopFocusMode ? "Sair do Modo Supermercado" : "Modo Supermercado";
+        shopModeBtn.classList.toggle("btn-primary", marketShopFocusMode);
+      }
+
+      const tipsEl = document.getElementById("market-tips-grid");
+      if (tipsEl) {
+        tipsEl.style.display = marketShopFocusMode ? "none" : "grid";
+        tipsEl.innerHTML = MARKET_TIPS.map((t) => `
+          <div class="tip-box">
+            <div class="tip-title">${escapeHTML(t.title)}</div>
+            <div class="tip-text">${escapeHTML(t.text)}</div>
+          </div>
+        `).join("");
+      }
+
+      const marketFoods = getMarketFoods();
+      const minMap = getMinPtsByCategory();
+      const cats = ["Todos", ...Array.from(new Set(marketFoods.map((f) => f.cat)))];
+      if (!cats.includes(selectedMarketCategory)) {
+        selectedMarketCategory = "Todos";
+      }
+
+      const pillsEl = document.getElementById("market-category-pills");
+      pillsEl.innerHTML = cats.map((c) => `
+        <button type="button" class="cat-pill ${c === selectedMarketCategory ? "active" : ""}" data-mkt-cat="${escapeHTML(c)}">${escapeHTML(c)}</button>
+      `).join("");
+
+      pillsEl.querySelectorAll("[data-mkt-cat]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedMarketCategory = btn.getAttribute("data-mkt-cat");
+          renderMarket();
+        });
+      });
+
+      const q = normalizeText(document.getElementById("market-search").value);
+      const sortMode = document.getElementById("market-sort").value;
+
+      let filtered = marketFoods.filter((f) => {
+        const matchCat = selectedMarketCategory === "Todos" || f.cat === selectedMarketCategory;
+        const matchQ = !q
+          || normalizeText(f.name).includes(q)
+          || normalizeText(f.portion).includes(q)
+          || normalizeText(f.cat).includes(q);
+        return matchCat && matchQ;
+      });
+
+      filtered.sort((a, b) => {
+        const aIdeal = isIdealMarketFood(a, minMap) ? 0 : 1;
+        const bIdeal = isIdealMarketFood(b, minMap) ? 0 : 1;
+        if (sortMode === "ideal") {
+          if (aIdeal !== bIdeal) return aIdeal - bIdeal;
+          if (a.pts !== b.pts) return a.pts - b.pts;
+          return a.name.localeCompare(b.name, "pt-BR");
+        }
+        if (sortMode === "pts_asc") {
+          if (a.pts !== b.pts) return a.pts - b.pts;
+          return a.name.localeCompare(b.name, "pt-BR");
+        }
+        if (sortMode === "pts_desc") {
+          if (a.pts !== b.pts) return b.pts - a.pts;
+          return a.name.localeCompare(b.name, "pt-BR");
+        }
+        return a.name.localeCompare(b.name, "pt-BR");
+      });
+
+      const catalogEl = document.getElementById("market-catalog-list");
+      if (!filtered.length) {
+        catalogEl.innerHTML = `<div class="empty-msg" style="grid-column: 1 / -1;">Nenhum produto encontrado no mercado com esse filtro.</div>`;
+      } else {
+        catalogEl.innerHTML = filtered.map((f) => {
+          const ideal = isIdealMarketFood(f, minMap);
+          const customTag = f.custom ? `<span class="custom-badge">Cadastrado</span>` : "";
+          const idealTag = ideal ? `<span class="ideal-badge">Ideal (menor pt)</span>` : "";
+          return `
+            <div class="food-card ${ideal ? "ideal-pick" : ""}">
+              <div>
+                <div style="display: flex; justify-content: space-between; gap: 6px; align-items: flex-start; flex-wrap: wrap;">
+                  <div class="food-title">${escapeHTML(f.name)}${customTag}</div>
+                  ${idealTag}
+                </div>
+                <div class="food-portion">${escapeHTML(f.portion)} • ${escapeHTML(f.cat)}</div>
+              </div>
+              <div class="food-actions">
+                <span class="pts-tag">${f.pts} pt${f.pts === 1 ? "" : "s"}</span>
+                <button type="button" class="btn btn-sm btn-primary" data-mkt-add-id="${f.id}">+ Na Lista</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        catalogEl.querySelectorAll("[data-mkt-add-id]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const food = marketFoods.find((x) => x.id === btn.getAttribute("data-mkt-add-id"));
+            addFoodToMarket(food);
+          });
+        });
+      }
+
+      const list = state.marketList || [];
+      const hideChecked = document.getElementById("market-hide-checked")?.checked || false;
+      const totalUnits = list.reduce((acc, it) => acc + (Number(it.qty) || 1), 0);
+      const checkedCount = list.filter((it) => it.checked).length;
+      const totalPts = Math.round(list.reduce((acc, it) => acc + ((Number(it.pts) || 0) * (Number(it.qty) || 1)), 0) * 10) / 10;
+      const avgPts = totalUnits > 0 ? Math.round((totalPts / totalUnits) * 10) / 10 : 0;
+
+      const nameInput = document.getElementById("market-list-name");
+      if (nameInput && document.activeElement !== nameInput) nameInput.value = state.marketListName || "";
+      document.getElementById("market-list-summary").textContent =
+        `${list.length} produto${list.length === 1 ? "" : "s"} (${totalUnits} unid.) • ${totalPts} pts somados`;
+      document.getElementById("market-stat-count").textContent = totalUnits;
+      document.getElementById("market-stat-checked").textContent = `${checkedCount} de ${list.length} marcado${checkedCount === 1 ? "" : "s"}`;
+      document.getElementById("market-stat-pts").textContent = totalPts;
+      document.getElementById("market-stat-avg-pts").textContent = `Média: ${avgPts} pts/unid.`;
+
+      const shareBox = document.getElementById("market-share-box");
+      if (shareBox) {
+        shareBox.style.display = list.length ? "flex" : "none";
+      }
+
+      const groupedEl = document.getElementById("market-list-grouped");
+      if (!list.length) {
+        groupedEl.innerHTML = `<div class="empty-msg">Sua lista está vazia. Clique em <strong>+ Na Lista</strong> nos produtos ao lado ou em <strong>+ Escolhas Ideais</strong>.</div>`;
+        return;
+      }
+
+      const visibleList = hideChecked ? list.filter((it) => !it.checked) : list;
+      if (!visibleList.length) {
+        groupedEl.innerHTML = `<div class="empty-msg">Todos os ${list.length} itens já foram marcados no carrinho! Desmarque "Ocultar já pegos" para revisá-los.</div>`;
+        return;
+      }
+
+      const byCat = new Map();
+      for (const it of visibleList) {
+        const c = it.cat || "Outros";
+        if (!byCat.has(c)) byCat.set(c, []);
+        byCat.get(c).push(it);
+      }
+
+      groupedEl.innerHTML = Array.from(byCat.entries()).map(([catName, items]) => {
+        const catPts = Math.round(items.reduce((s, x) => s + ((Number(x.pts) || 0) * (Number(x.qty) || 1)), 0) * 10) / 10;
+        const rowsHTML = items.map((it) => {
+          const qty = Number(it.qty) || 1;
+          const itemPts = Math.round((Number(it.pts) || 0) * qty * 10) / 10;
+          const isEditingObs = editingMarketObsId === it.id;
+          const obsBadge = it.obs
+            ? `<div class="market-obs-line">Obs.: ${escapeHTML(it.obs)}</div>`
+            : "";
+          const obsEditorHTML = isEditingObs
+            ? `
+              <div class="market-obs-editor">
+                <input type="text" class="market-obs-input" id="mkt-obs-input-${it.id}" value="${escapeHTML(it.obs || "")}" placeholder="Ex.: marca Wickbold, Piracanjuba, sem lactose..." />
+                <button type="button" class="btn btn-sm btn-primary" data-mkt-obs-save="${it.id}">Salvar Obs.</button>
+                <button type="button" class="btn btn-sm" data-mkt-obs-cancel="${it.id}">Cancelar</button>
+              </div>
+            `
+            : `
+              <div style="margin-top: 4px;">
+                <button type="button" class="btn btn-sm" data-mkt-obs-edit="${it.id}">${it.obs ? "Editar obs." : "+ Observação (ex.: marca)"}</button>
+              </div>
+            `;
+
+          return `
+            <div class="market-item-row ${it.checked ? "checked-row" : ""}">
+              <div class="market-item-left">
+                <input type="checkbox" class="market-checkbox" data-mkt-chk="${it.id}" ${it.checked ? "checked" : ""} title="Marcar como pego" />
+                <div style="min-width: 0; flex: 1;">
+                  <div class="market-item-title" style="font-weight: 700;">${escapeHTML(it.name)}</div>
+                  <div class="entry-meta">${escapeHTML(it.portion)} • ${itemPts} pt${itemPts === 1 ? "" : "s"}</div>
+                  ${obsBadge}
+                  ${obsEditorHTML}
+                </div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 4px; flex-shrink: 0;">
+                <button type="button" class="btn btn-sm" data-mkt-qty="${it.id}" data-delta="-1">−</button>
+                <span style="font-weight: 800; min-width: 18px; text-align: center;">${qty}</span>
+                <button type="button" class="btn btn-sm" data-mkt-qty="${it.id}" data-delta="1">+</button>
+                <button type="button" class="btn btn-sm btn-danger" data-mkt-del="${it.id}" title="Remover">✕</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="market-section-group">
+            <div class="market-section-head">
+              <strong style="font-size: 13px;">${escapeHTML(catName)}</strong>
+              <span class="pts-tag">${catPts} pts</span>
+            </div>
+            ${rowsHTML}
+          </div>
+        `;
+      }).join("");
+
+      groupedEl.querySelectorAll("[data-mkt-chk]").forEach((chk) => {
+        chk.addEventListener("change", () => toggleMarketItemChecked(chk.getAttribute("data-mkt-chk")));
+      });
+
+      groupedEl.querySelectorAll("[data-mkt-qty]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          changeMarketItemQty(btn.getAttribute("data-mkt-qty"), Number(btn.getAttribute("data-delta")));
+        });
+      });
+
+      groupedEl.querySelectorAll("[data-mkt-obs-edit]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          editingMarketObsId = btn.getAttribute("data-mkt-obs-edit");
+          renderMarket();
+          const inp = document.getElementById(`mkt-obs-input-${editingMarketObsId}`);
+          if (inp) inp.focus();
+        });
+      });
+
+      groupedEl.querySelectorAll("[data-mkt-obs-save]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-mkt-obs-save");
+          const inp = document.getElementById(`mkt-obs-input-${id}`);
+          saveMarketItemObs(id, inp ? inp.value : "");
+        });
+      });
+
+      groupedEl.querySelectorAll(".market-obs-input").forEach((inp) => {
+        inp.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            const id = inp.id.replace("mkt-obs-input-", "");
+            saveMarketItemObs(id, inp.value);
+          } else if (e.key === "Escape") {
+            editingMarketObsId = null;
+            renderMarket();
+          }
+        });
+      });
+
+      groupedEl.querySelectorAll("[data-mkt-obs-cancel]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          editingMarketObsId = null;
+          renderMarket();
+        });
+      });
+
+      groupedEl.querySelectorAll("[data-mkt-del]").forEach((btn) => {
+        btn.addEventListener("click", () => removeMarketItem(btn.getAttribute("data-mkt-del")));
+      });
+    }
+
+    function switchAlimentosSubtab(subName) {
+      activeAlimentosSubtab = subName;
+      document.querySelectorAll(".subtab-btn").forEach((b) => {
+        b.classList.toggle("active", b.getAttribute("data-subtab") === subName);
+      });
+      document.getElementById("subtab-tabela").style.display = subName === "tabela" ? "block" : "none";
+      document.getElementById("subtab-mercado").style.display = subName === "mercado" ? "block" : "none";
+      document.getElementById("subtab-salva").style.display = subName === "salva" ? "block" : "none";
+      if (subName === "tabela") renderFoods();
+      if (subName === "mercado") renderMarket();
+      if (subName === "salva") renderSavedMarketList();
+    }
+
+    function renderSummary() {
+      const dayObj = ensureDay(currentDate);
+      const used = getDayTotalPts(dayObj);
+      const minPts = Number(state.settings.minPts) || 22;
+      const maxPts = Number(state.settings.maxPts) || 28;
+      const avgPts = Math.round(((minPts + maxPts) / 2) * 10) / 10;
+      const remaining = Math.round((maxPts - used) * 10) / 10;
+      const savedToday = used > 0 && used < maxPts ? Math.round((maxPts - used) * 10) / 10 : 0;
+      const savedWeek = getWeeklySavedUpTo(currentDate);
+
+      document.getElementById("header-range-info").textContent = `Faixa Diária: ${minPts}–${maxPts} pts`;
+      document.getElementById("day-heading").textContent =
+        `Resumo de ${formatBRDate(currentDate)}${currentDate === getTodayISO() ? " (Hoje)" : ""}`;
+
+      document.getElementById("stat-used").textContent = used;
+      document.getElementById("stat-range-hint").textContent = `Faixa: ${minPts} a ${maxPts} pts`;
+      document.getElementById("stat-remaining").textContent = remaining;
+      document.getElementById("stat-avg-hint").textContent = `Média ideal: ${avgPts} pts`;
+      document.getElementById("stat-saved-day").textContent = savedToday;
+      document.getElementById("stat-saved-week").textContent = savedWeek;
+      document.getElementById("stat-week-hint").textContent = savedWeek > 0
+        ? `Reserva acumulada (máx. 8 pts/dia)`
+        : "Nos últimos 6 dias fechados";
+
+      document.getElementById("lbl-min").textContent = `Mínimo: ${minPts} pts`;
+      document.getElementById("lbl-avg").textContent = `Média: ${avgPts} pts`;
+      document.getElementById("lbl-max").textContent = `Máximo: ${maxPts} pts`;
+
+      const pct = Math.min(100, Math.max(0, (used / maxPts) * 100));
+      const bar = document.getElementById("progress-bar");
+      const badge = document.getElementById("status-badge");
+      bar.style.width = `${pct}%`;
+
+      if (used > maxPts) {
+        bar.style.backgroundColor = "var(--danger)";
+        badge.className = "status-pill pill-over";
+        badge.textContent = `Acima do teto (+${Math.round((used - maxPts) * 10) / 10} pts)`;
+      } else if (used > 0 && used < minPts) {
+        bar.style.backgroundColor = "var(--warn)";
+        badge.className = "status-pill pill-warn";
+        badge.textContent = `Abaixo do mínimo (faltam ${Math.round((minPts - used) * 10) / 10} pts)`;
+      } else {
+        bar.style.backgroundColor = "var(--primary)";
+        badge.className = "status-pill pill-ok";
+        badge.textContent = used >= minPts ? "Dentro da Faixa Ideal" : "Pronto para lançar";
+      }
+    }
+
+    function renderMeals() {
+      const dayObj = ensureDay(currentDate);
+      const container = document.getElementById("meals-container");
+      container.innerHTML = "";
+
+      for (const meal of MEALS) {
+        const list = dayObj.meals[meal.id] || [];
+        const mealPts = Math.round(list.reduce((acc, i) => acc + (Number(i.pts) || 0), 0) * 10) / 10;
+
+        const card = document.createElement("div");
+        card.className = "meal-card";
+
+        const itemsHTML = list.length
+          ? list.map((it) => `
+              <li class="entry-item">
+                <div style="min-width: 0; flex: 1;">
+                  <div>${escapeHTML(it.name)}</div>
+                  ${it.meta ? `<div class="entry-meta">${escapeHTML(it.meta)}</div>` : ""}
+                </div>
+                <div class="entry-right">
+                  <span>${it.pts} pt${it.pts === 1 ? "" : "s"}</span>
+                  <button type="button" class="btn btn-sm" data-edit-meal="${meal.id}" data-edit-id="${it.id}" title="Editar">✎</button>
+                  <button type="button" class="btn btn-sm btn-danger" data-del-meal="${meal.id}" data-del-id="${it.id}" title="Remover">✕</button>
+                </div>
+              </li>
+            `).join("")
+          : `<li class="empty-msg">Nenhum item lançado nesta refeição.</li>`;
+
+        card.innerHTML = `
+          <div>
+            <div class="meal-top">
+              <div>
+                <div class="meal-name">${meal.label}</div>
+                <div class="card-sub">${meal.sug}</div>
+              </div>
+              <span class="meal-pts">${mealPts} pts</span>
+            </div>
+            <ul class="entry-list" style="margin-top: 10px;">${itemsHTML}</ul>
+          </div>
+          <div style="display: flex; justify-content: flex-end;">
+            <button type="button" class="btn btn-sm" data-jump-meal="${meal.id}">+ Buscar na Tabela</button>
+          </div>
+        `;
+        container.appendChild(card);
+      }
+
+      container.querySelectorAll("[data-edit-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          openEditEntryModal(btn.getAttribute("data-edit-meal"), btn.getAttribute("data-edit-id"));
+        });
+      });
+
+      container.querySelectorAll("[data-del-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          removeEntry(btn.getAttribute("data-del-meal"), btn.getAttribute("data-del-id"));
+        });
+      });
+
+      container.querySelectorAll("[data-jump-meal]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.getElementById("food-target-meal").value = btn.getAttribute("data-jump-meal");
+          switchTab("alimentos");
+          switchAlimentosSubtab("tabela");
+          document.getElementById("food-search").focus();
+        });
+      });
+    }
+
+    function getAutomaticHabitCounts(dayObj) {
+      const totals = { produce: 0, dairy: 0 };
+      for (const meal of MEALS) {
+        for (const item of (dayObj.meals?.[meal.id] || [])) {
+          let key = item.habitKey || "";
+          let portions = Number(item.habitPortions);
+          if (!key) {
+            const food = findFoodPoints(item.name);
+            const cat = food?.cat || "";
+            key = cat === "Frutas" || cat === "Hortaliças"
+              ? "produce"
+              : (cat === "Leite e Derivados" ? "dairy" : "");
+            const multMatch = String(item.meta || "").match(/^\s*(\d+(?:[.,]\d+)?)x\s*\(/i);
+            portions = multMatch ? Number(multMatch[1].replace(",", ".")) : 1;
+          }
+          if (key === "produce" || key === "dairy") {
+            totals[key] += Number.isFinite(portions) && portions > 0 ? portions : 1;
+          }
+        }
+      }
+      return totals;
+    }
+
+    function renderHabits() {
+      const dayObj = ensureDay(currentDate);
+      const habits = dayObj.habits || { water: 0, produce: 0, dairy: 0 };
+      const automatic = getAutomaticHabitCounts(dayObj);
+      const items = [
+        {
+          key: "water",
+          title: "Água / Líquidos (0 pt)",
+          goal: "Meta: 6 copos/dia",
+          target: 6,
+          manual: habits.water || 0,
+          auto: 0,
+          val: habits.water || 0
+        },
+        {
+          key: "produce",
+          title: "Frutas e Hortaliças",
+          goal: "Meta: 5 porções/dia",
+          target: 5,
+          manual: habits.produce || 0,
+          auto: automatic.produce,
+          val: (habits.produce || 0) + automatic.produce
+        },
+        {
+          key: "dairy",
+          title: "Leite e Derivados",
+          goal: "Meta: 2 porções/dia",
+          target: 2,
+          manual: habits.dairy || 0,
+          auto: automatic.dairy,
+          val: (habits.dairy || 0) + automatic.dairy
+        }
+      ];
+
+      const container = document.getElementById("habits-container");
+      container.innerHTML = items.map((h) => {
+        const met = h.val >= h.target;
+        const breakdown = h.auto > 0
+          ? `<div class="entry-meta">Auto: ${h.auto} + Manual: ${h.manual}</div>`
+          : "";
+        return `
+          <div class="counter-box ${met ? "goal-met" : ""}">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <div style="font-weight: 700; font-size: 13px;">${h.title}</div>
+              ${met ? `<span class="ideal-badge">Meta ok</span>` : ""}
+            </div>
+            <div class="card-sub">${h.goal}</div>
+            ${breakdown}
+            <div class="counter-controls">
+              <button type="button" class="btn btn-sm" data-hab="${h.key}" data-delta="-1">−</button>
+              <span class="counter-num">${h.val} / ${h.target}</span>
+              <button type="button" class="btn btn-sm btn-primary" data-hab="${h.key}" data-delta="1">+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      container.querySelectorAll("[data-hab]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          adjustHabit(btn.getAttribute("data-hab"), Number(btn.getAttribute("data-delta")));
+        });
+      });
+    }
+
+    function renderFoods() {
+      const allFoods = getAllFoods();
+      const cats = ["Todos", ...Array.from(new Set(allFoods.map((f) => f.cat)))];
+      if (!cats.includes(selectedCategory)) {
+        selectedCategory = "Todos";
+      }
+
+      const pillsEl = document.getElementById("category-pills");
+      pillsEl.innerHTML = cats.map((c) => `
+        <button type="button" class="cat-pill ${c === selectedCategory ? "active" : ""}" data-cat="${escapeHTML(c)}">${escapeHTML(c)}</button>
+      `).join("");
+
+      pillsEl.querySelectorAll("[data-cat]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedCategory = btn.getAttribute("data-cat");
+          renderFoods();
+        });
+      });
+
+      const q = normalizeText(document.getElementById("food-search").value);
+      const mult = Number(document.getElementById("food-multiplier").value) || 1;
+      const targetMeal = document.getElementById("food-target-meal").value;
+
+      const filtered = allFoods.filter((f) => {
+        const matchCat = selectedCategory === "Todos" || f.cat === selectedCategory;
+        const matchQ = !q
+          || normalizeText(f.name).includes(q)
+          || normalizeText(f.portion).includes(q)
+          || normalizeText(f.cat).includes(q);
+        return matchCat && matchQ;
+      });
+
+      const listEl = document.getElementById("food-list");
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="empty-msg" style="grid-column: 1 / -1;">Nenhum item encontrado. Cadastre este alimento na aba Calculadora para que ele passe a aparecer aqui.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((f) => {
+        const calcPts = Math.round(f.pts * mult * 10) / 10;
+        const labelMult = mult === 1 ? f.portion : `${mult}x (${f.portion})`;
+        const customTag = f.custom ? `<span class="custom-badge">Cadastrado</span>` : "";
+        const delBtn = f.custom
+          ? `<button type="button" class="btn btn-sm btn-danger" data-del-custom="${f.id}" title="Excluir da tabela">✕</button>`
+          : "";
+        return `
+          <div class="food-card">
+            <div>
+              <div class="food-title">${escapeHTML(f.name)}${customTag}</div>
+              <div class="food-portion">${escapeHTML(labelMult)} • ${escapeHTML(f.cat)}</div>
+            </div>
+            <div class="food-actions">
+              <span class="pts-tag">${calcPts} pt${calcPts === 1 ? "" : "s"}</span>
+              <div style="display: flex; gap: 5px; align-items: center;">
+                ${delBtn}
+                <button type="button" class="btn btn-sm btn-primary" data-add-food="${f.id}" data-calc-pts="${calcPts}" data-label-mult="${escapeHTML(labelMult)}">+ Lançar</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll("[data-add-food]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const food = getAllFoods().find((x) => x.id === btn.getAttribute("data-add-food"));
+          if (!food) return;
+          addEntry(targetMeal, food.name, Number(btn.getAttribute("data-calc-pts")), btn.getAttribute("data-label-mult"), food, Number(document.getElementById("food-multiplier").value) || 1);
+        });
+      });
+
+      listEl.querySelectorAll("[data-del-custom]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          removeCustomFood(btn.getAttribute("data-del-custom"));
+        });
+      });
+    }
+
+    function renderHistory() {
+      const maxPts = Number(state.settings.maxPts) || 28;
+      const minPts = Number(state.settings.minPts) || 22;
+      const anchorISO = currentDate || getTodayISO();
+      const chartEl = document.getElementById("history-chart");
+      const tbodyEl = document.getElementById("history-tbody");
+
+      document.getElementById("history-title").textContent =
+        `Histórico (14 dias até ${formatBRDate(anchorISO)})`;
+
+      const days14 = [];
+      for (let i = 13; i >= 0; i--) {
+        const iso = shiftDateISO(anchorISO, -i);
+        const dObj = state.days[iso] || createEmptyDay();
+        const used = getDayTotalPts(dObj);
+        const saved = used > 0 && used < maxPts ? Math.round((maxPts - used) * 10) / 10 : 0;
+        days14.push({ iso, dObj, used, saved, idxFromStart: 13 - i });
+      }
+
+      const activeDays = days14.filter((d) => d.used > 0);
+      const avgPts = activeDays.length
+        ? Math.round((activeDays.reduce((s, d) => s + d.used, 0) / activeDays.length) * 10) / 10
+        : 0;
+      const inRangeCount = activeDays.filter((d) => d.used >= minPts && d.used <= maxPts).length;
+      const totalSaved = Math.round(days14.reduce((s, d) => s + d.saved, 0) * 10) / 10;
+      const avgWater = Math.round((days14.reduce((s, d) => s + (Number(d.dObj.habits?.water) || 0), 0) / 14) * 10) / 10;
+
+      document.getElementById("hist-avg-pts").textContent = avgPts;
+      document.getElementById("hist-reg-days").textContent = `${activeDays.length} de 14 dias com registro`;
+      document.getElementById("hist-in-range").textContent = `${inRangeCount}/${activeDays.length || 0}`;
+      document.getElementById("hist-range-label").textContent = `Faixa: ${minPts}–${maxPts} pts`;
+      document.getElementById("hist-total-saved").textContent = `${totalSaved} pts`;
+      document.getElementById("hist-avg-water").textContent = `${avgWater} copos`;
+
+      const peak = Math.max(maxPts, ...days14.map((d) => d.used), 10);
+
+      chartEl.innerHTML = days14.map((d) => {
+        const hPct = Math.min(100, Math.round((d.used / peak) * 100));
+        let color = "var(--primary)";
+        if (d.used > maxPts) color = "var(--danger)";
+        else if (d.used > 0 && d.used < minPts) color = "var(--warn)";
+        const hideClass = d.idxFromStart < 7 ? "hide-sm" : "";
+        return `
+          <div class="bar-col ${hideClass}" data-chart-date="${d.iso}" title="${formatBRDate(d.iso)}: ${d.used} pts (clique para abrir)">
+            <div style="font-size: 10px; font-weight: 700;">${d.used || ""}</div>
+            <div class="bar-rect" style="height: ${hPct}%; background: ${color};"></div>
+            <div class="bar-lbl">${d.iso.slice(8, 10)}/${d.iso.slice(5, 7)}</div>
+          </div>
+        `;
+      }).join("");
+
+      chartEl.querySelectorAll("[data-chart-date]").forEach((col) => {
+        col.addEventListener("click", () => {
+          currentDate = col.getAttribute("data-chart-date");
+          document.getElementById("date-picker").value = currentDate;
+          switchTab("diario");
+          renderAll();
+        });
+      });
+
+      const reversed = [...days14].reverse();
+      tbodyEl.innerHTML = reversed.map((d) => {
+        const hab = d.dObj.habits || { water: 0, produce: 0, dairy: 0 };
+        const automatic = getAutomaticHabitCounts(d.dObj);
+        const produceTotal = (Number(hab.produce) || 0) + automatic.produce;
+        const dairyTotal = (Number(hab.dairy) || 0) + automatic.dairy;
+        return `
+          <tr>
+            <td><strong>${formatBRDate(d.iso)}</strong>${d.iso === getTodayISO() ? " (Hoje)" : ""}</td>
+            <td><strong>${d.used}</strong> pts</td>
+            <td>${minPts}–${maxPts}</td>
+            <td>${d.saved} pts</td>
+            <td>${hab.water || 0} / ${produceTotal} / ${dairyTotal}</td>
+            <td><button type="button" class="btn btn-sm" data-open-date="${d.iso}">Abrir</button></td>
+          </tr>
+        `;
+      }).join("");
+
+      tbodyEl.querySelectorAll("[data-open-date]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          currentDate = btn.getAttribute("data-open-date");
+          document.getElementById("date-picker").value = currentDate;
+          switchTab("diario");
+          renderAll();
+        });
+      });
+    }
+
+    function renderSettingsForm() {
+      document.getElementById("cfg-weight").value = state.settings.weight;
+      document.getElementById("cfg-profile").value = state.settings.profile;
+      document.getElementById("cfg-min").value = state.settings.minPts;
+      document.getElementById("cfg-max").value = state.settings.maxPts;
+      const sub = document.getElementById("backup-status-sub");
+      if (sub) {
+        sub.textContent = state.lastBackupAt
+          ? `Último backup exportado em ${state.lastBackupAt}.`
+          : "Nenhum backup exportado ainda — recomendamos salvar uma cópia periodicamente.";
+      }
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        b.classList.toggle("active", b.getAttribute("data-tab") === tabName);
+      });
+      document.querySelectorAll(".tab-panel").forEach((p) => {
+        p.style.display = p.id === `tab-${tabName}` ? "block" : "none";
+      });
+      if (tabName === "historico") renderHistory();
+      if (tabName === "alimentos") {
+        if (activeAlimentosSubtab === "mercado") renderMarket();
+        else if (activeAlimentosSubtab === "salva") renderSavedMarketList();
+        else renderFoods();
+      }
+      if (tabName === "ajustes") renderSettingsForm();
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderAll() {
+      document.getElementById("date-picker").value = currentDate;
+      populateFoodDatalist();
+      renderFrequentChips();
+      renderSummary();
+      renderMeals();
+      renderHabits();
+      renderHistory();
+      updateCalculatorView();
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+    });
+
+    document.querySelectorAll(".subtab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchAlimentosSubtab(btn.getAttribute("data-subtab")));
+    });
+
+    document.getElementById("btn-prev-day").addEventListener("click", () => {
+      currentDate = shiftDateISO(currentDate, -1);
+      renderAll();
+    });
+
+    document.getElementById("btn-next-day").addEventListener("click", () => {
+      currentDate = shiftDateISO(currentDate, 1);
+      renderAll();
+    });
+
+    document.getElementById("btn-today").addEventListener("click", () => {
+      currentDate = getTodayISO();
+      renderAll();
+    });
+
+    document.getElementById("date-picker").addEventListener("change", (e) => {
+      if (e.target.value) {
+        currentDate = e.target.value;
+        renderAll();
+      }
+    });
+
+    document.getElementById("btn-copy-yesterday").addEventListener("click", copyYesterdayMeals);
+
+    document.getElementById("quick-name").addEventListener("input", () => {
+      manualPointsOverride = false;
+      syncQuickLookup(true);
+    });
+
+    document.getElementById("quick-mult").addEventListener("change", () => {
+      manualPointsOverride = false;
+      syncQuickLookup(true);
+    });
+
+    document.getElementById("quick-pts").addEventListener("input", () => {
+      manualPointsOverride = true;
+    });
+
+    ["calc-kcal", "calc-fat", "calc-fiber", "calc-round"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", updateCalculatorView);
+      document.getElementById(id).addEventListener("change", updateCalculatorView);
+    });
+
+    function saveFromCalculator(alsoAddToJournal, skipCatalogSave = false) {
+      const { hasAny, res } = updateCalculatorView();
+      if (!hasAny) {
+        showToast("Informe ao menos calorias, gordura ou fibra.");
+        return;
+      }
+      const customName = document.getElementById("calc-item-name").value.trim();
+      const portionLabel = document.getElementById("calc-portion-label").value.trim();
+      const nutMeta = `${res.c} kcal • ${res.g}g gord • ${res.f}g fibra`;
+      const portionText = portionLabel ? `${portionLabel} (${nutMeta})` : nutMeta;
+
+      if (skipCatalogSave) {
+        const displayName = customName || `Cálculo avulso (${res.c} kcal)`;
+        const mealId = document.getElementById("calc-meal").value;
+        addEntry(mealId, displayName, res.pts, portionText);
+        document.getElementById("calc-item-name").value = "";
+        document.getElementById("calc-portion-label").value = "";
+        return;
+      }
+
+      if (!customName) {
+        showToast("Digite o nome do alimento para cadastrar na tabela.");
+        document.getElementById("calc-item-name").focus();
+        return;
+      }
+
+      const cat = document.getElementById("calc-category").value || "Meus Cadastrados";
+      upsertCustomFood({
+        name: customName,
+        portion: portionText,
+        pts: res.pts,
+        cat,
+        meta: nutMeta
+      });
+
+      if (alsoAddToJournal) {
+        const mealId = document.getElementById("calc-meal").value;
+        addEntry(mealId, customName, res.pts, portionText);
+      } else {
+        renderFoods();
+        renderMarket();
+        showToast(`"${customName}" (${res.pts} pts) salvo em Alimentos e Restaurantes!`);
+      }
+
+      document.getElementById("calc-item-name").value = "";
+      document.getElementById("calc-portion-label").value = "";
+    }
+
+    document.getElementById("btn-calc-quick-journal").addEventListener("click", () => {
+      saveFromCalculator(true, true);
+    });
+
+    document.getElementById("btn-calc-save-food").addEventListener("click", () => {
+      saveFromCalculator(false, false);
+    });
+
+    document.getElementById("btn-calc-add").addEventListener("click", () => {
+      saveFromCalculator(true, false);
+    });
+
+    document.getElementById("btn-calc-clear").addEventListener("click", () => {
+      document.getElementById("calc-kcal").value = "";
+      document.getElementById("calc-fat").value = "";
+      document.getElementById("calc-fiber").value = "";
+      document.getElementById("calc-item-name").value = "";
+      document.getElementById("calc-portion-label").value = "";
+      updateCalculatorView();
+    });
+
+    document.getElementById("quick-add-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const mealId = document.getElementById("quick-meal").value;
+      const rawName = document.getElementById("quick-name").value.trim();
+      const mult = Number(document.getElementById("quick-mult").value) || 1;
+      if (!rawName) return;
+
+      const found = findFoodPoints(rawName);
+      let ptsVal = Number(document.getElementById("quick-pts").value);
+
+      if (Number.isNaN(ptsVal) || document.getElementById("quick-pts").value === "") {
+        if (found) {
+          ptsVal = Math.round(found.pts * mult * 10) / 10;
+        } else {
+          showToast("Digite os pontos do alimento ou escolha um item da tabela.");
+          return;
+        }
+      }
+
+      const displayName = found && found.matchType === "exato" ? found.name : rawName;
+      const meta = found
+        ? (mult === 1 ? found.portion : `${mult}x (${found.portion})`)
+        : "Lançamento avulso";
+
+      addEntry(mealId, displayName, ptsVal, meta, found, mult);
+      document.getElementById("quick-name").value = "";
+      document.getElementById("quick-pts").value = "";
+      document.getElementById("quick-mult").value = "1";
+      manualPointsOverride = false;
+      syncQuickLookup(true);
+      document.getElementById("quick-name").focus();
+    });
+
+    document.getElementById("food-search").addEventListener("input", renderFoods);
+    document.getElementById("food-multiplier").addEventListener("change", renderFoods);
+    document.getElementById("food-target-meal").addEventListener("change", renderFoods);
+
+    document.getElementById("market-search").addEventListener("input", renderMarket);
+    document.getElementById("market-sort").addEventListener("change", renderMarket);
+    document.getElementById("market-hide-checked").addEventListener("change", renderMarket);
+    document.getElementById("btn-market-ideal-pack").addEventListener("click", addIdealMarketPack);
+    document.getElementById("btn-market-shop-mode").addEventListener("click", () => {
+      marketShopFocusMode = !marketShopFocusMode;
+      renderMarket();
+    });
+    document.getElementById("market-list-name").addEventListener("input", (e) => {
+      state.marketListName = e.target.value;
+      saveState();
+    });
+
+    document.getElementById("btn-market-save-list").addEventListener("click", openSaveNameModal);
+    document.getElementById("save-name-cancel").addEventListener("click", closeSaveNameModal);
+    document.getElementById("save-name-confirm").addEventListener("click", confirmSaveWithName);
+    document.getElementById("save-name-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); confirmSaveWithName(); }
+      if (e.key === "Escape") closeSaveNameModal();
+    });
+    document.getElementById("save-name-modal").addEventListener("click", (e) => {
+      if (e.target.id === "save-name-modal") closeSaveNameModal();
+    });
+
+    document.getElementById("edit-entry-cancel").addEventListener("click", closeEditEntryModal);
+    document.getElementById("edit-entry-save").addEventListener("click", saveEditedEntry);
+    document.getElementById("edit-entry-modal").addEventListener("click", (e) => {
+      if (e.target.id === "edit-entry-modal") closeEditEntryModal();
+    });
+    document.getElementById("confirm-modal").addEventListener("click", (e) => {
+      if (e.target.id === "confirm-modal") document.getElementById("confirm-modal").style.display = "none";
+    });
+
+    document.getElementById("btn-market-clear").addEventListener("click", clearMarketList);
+    document.getElementById("btn-market-whatsapp").addEventListener("click", shareMarketToWhatsApp);
+    document.getElementById("btn-market-copy").addEventListener("click", copyMarketText);
+    document.getElementById("btn-saved-back-market").addEventListener("click", () => switchAlimentosSubtab("mercado"));
+    (function () {
+      const box = document.getElementById("saved-list-content");
+      box.addEventListener("click", async (e) => {
+        const btn = e.target.closest("[data-saved-action]");
+        if (!btn) return;
+        const id = btn.getAttribute("data-saved-id");
+        const action = btn.getAttribute("data-saved-action");
+        const entry = (state.savedLists || []).find((l) => l.id === id);
+        if (!entry) return;
+        if (action === "load") loadSavedListIntoCurrent(id);
+        else if (action === "rename") openRenameSavedModal(id);
+        else if (action === "delete") deleteSavedList(id);
+        else if (action === "whatsapp") {
+          const txt = buildSavedMarketText(entry);
+          if (!txt) { showToast("Lista vazia."); return; }
+          window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, "_blank", "noopener,noreferrer");
+        } else if (action === "copy") {
+          const txt = buildSavedMarketText(entry);
+          if (!txt) { showToast("Lista vazia."); return; }
+          await copyTextToClipboard(txt);
+          showToast("Lista copiada!");
+        }
+      });
+      box.addEventListener("toggle", (e) => {
+        const d = e.target;
+        if (!d || !d.getAttribute) return;
+        const id = d.getAttribute("data-saved-id");
+        if (!id) return;
+        if (d.open) expandedSavedIds.add(id); else expandedSavedIds.delete(id);
+      }, true);
+    })();
+
+    document.getElementById("btn-auto-range").addEventListener("click", () => {
+      const w = Number(document.getElementById("cfg-weight").value) || 86;
+      const prof = document.getElementById("cfg-profile").value;
+      const r = calcRangeFromWeight(w, prof);
+      document.getElementById("cfg-min").value = r.min;
+      document.getElementById("cfg-max").value = r.max;
+      showToast(`Faixa calculada: ${r.min}–${r.max} pts`);
+    });
+
+    document.getElementById("btn-save-settings").addEventListener("click", () => {
+      const weight = Number(document.getElementById("cfg-weight").value) || 86;
+      const profile = document.getElementById("cfg-profile").value;
+      const minPts = Math.max(1, Number(document.getElementById("cfg-min").value) || 22);
+      const maxPts = Math.max(minPts, Number(document.getElementById("cfg-max").value) || 28);
+      state.settings = { weight, profile, minPts, maxPts };
+      saveState();
+      renderAll();
+      showToast("Ajustes salvos!");
+    });
+
+    document.getElementById("btn-export-json").addEventListener("click", () => {
+      state.lastBackupAt = formatNowBR();
+      saveState();
+      renderSettingsForm();
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `diario-pontos-ativos-v7-${getTodayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Backup exportado!");
+    });
+
+    document.getElementById("import-json-input").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (parsed && typeof parsed === "object" && parsed.days) {
+            state = migrateAndValidateState(parsed);
+            saveState();
+            renderAll();
+            renderHistory();
+            renderFoods();
+            renderMarket();
+            showToast("Backup restaurado com sucesso!");
+          } else {
+            showToast("Arquivo de backup inválido.");
+          }
+        } catch {
+          showToast("Erro ao ler o arquivo JSON.");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    document.getElementById("btn-reset-all").addEventListener("click", () => {
+      openConfirmModal(
+        "Apagar Todos os Dados",
+        "Deseja realmente apagar todo o histórico, alimentos cadastrados e a lista do Mercado? Essa ação não pode ser desfeita.",
+        () => {
+          state = {
+            settings: { weight: 86, profile: "adulto", minPts: 22, maxPts: 28 },
+            customFoods: [],
+            marketList: [],
+            lastMarketList: [],
+            savedLists: [],
+            marketListName: "",
+            lastBackupAt: "",
+            days: {}
+          };
+          saveState();
+          renderAll();
+          renderHistory();
+          renderFoods();
+          renderMarket();
+          renderSettingsForm();
+          showToast("Dados apagados.");
+        }
+      );
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
